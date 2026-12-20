@@ -324,7 +324,7 @@
           </p>
           <p>
             <small
-              >Версия 0.2.3 · Правила 1.0.0<br />JPEG, TIFF, PNG, WebP · до 64
+              >Версия 0.3.0 · Правила 1.1.0<br />JPEG, TIFF, PNG, WebP · до 64
               МиБ на файл</small
             >
           </p>
@@ -362,14 +362,13 @@
         <div>
           <h2>Проверка своего фото</h2>
           <p>
-            Перетащите в окно оригинал снимка или откройте папку и выберите
-            несколько файлов. «Данные» → «Исходные поля» покажет, откуда взялись
-            имя, агентство и строка кредита.
+            Перетащите снимок в окно. Для черновика достаточно имени автора.
+            Проверьте строку, при необходимости дополните ее и подтвердите.
+            Если поля авторства пусты, откройте оригинал или введите подпись вручную.
           </p>
           <p>
-            Обработка идет на устройстве. Фотографии остаются без изменений.
-            Скопируйте нужные подписи перед сменой подборки. Вставка в CMS
-            выполняется вручную.
+            Снимки обрабатываются на устройстве. В буфер попадают только готовые
+            и подтвержденные подписи. Скопируйте их перед сменой подборки.
           </p>
         </div>
       </section>
@@ -377,28 +376,28 @@
         <div class="line">
           <h2>Скачать утилиту</h2>
           <a
-            href="https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/SHA256SUMS.txt"
+            href="https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/SHA256SUMS.txt"
             >SHA-256</a
           >
         </div>
         <div class="files">
           <a
-            href="https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/Photo-Attribution-Engine.html"
+            href="https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine.html"
             download
             ><span>Браузер ↓</span><small>Один файл HTML · 4,6 МиБ</small></a
           >
           <a
-            href="https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/Photo-Attribution-Engine-macOS-arm64.zip"
+            href="https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-macOS-arm64.zip"
             download
             ><span>macOS ↓</span><small>Apple Silicon · 120 МиБ</small></a
           >
           <a
-            href="https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/Photo-Attribution-Engine-Windows-x64.zip"
+            href="https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-Windows-x64.zip"
             download
             ><span>Windows ↓</span><small>x64 · 148 МиБ</small></a
           >
           <a
-            href="https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/Photo-Attribution-Engine-source.zip"
+            href="https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-source.zip"
             download
             ><span>Исходники ↓</span><small>TypeScript · ZIP</small></a
           >
@@ -420,10 +419,24 @@
           редакционном архиве и экономию времени пока не измеряли.
         </p>
         <details>
-          <summary>Сравнить ответы 0.1.0 и 0.2.3 по кадрам</summary>
+          <summary>Проверить реальные фотографии из галереи</summary>
+          <p>
+            Выберите «Файл → Проверить фото галереи». В кадре 02 в EXIF и в
+            карточке источника разные имена. Нажмите «Проверить…», чтобы сравнить
+            обе подписи. В кадре 03 подпись есть только в локальном каталоге.
+          </p>
+          <p>
+            По одним метаданным получено 5 черновиков, у 9 файлов нет полей авторства.
+            При сверке с каталогом доступны 10 черновиков, еще 4 снимка требуют
+            выбора источника. Сопоставление по SHA-256 работает только для точных
+            копий этих 14 JPEG. Файлы и их хеши остаются на устройстве.
+          </p>
+        </details>
+        <details>
+          <summary>Сравнить ответы 0.2.3 и 0.3.0 по кадрам</summary>
           <p>
             <small
-              >Профиль 1.0.0 в обеих версиях. Учитываются результаты CLI до
+              >Профили 1.0.0 и 1.1.0 соответственно. Учитываются результаты CLI до
               ручного редактирования.</small
             >
           </p>
@@ -432,8 +445,8 @@
               <tr>
                 <th>№</th>
                 <th>Файл</th>
-                <th>0.1.0</th>
                 <th>0.2.3</th>
+                <th>0.3.0</th>
                 <th>Готовый кредит или причина</th>
               </tr>
             </thead>
@@ -548,7 +561,7 @@
           </p>
           <p>
             Для замера времени разбора провели 1 400 измерений в памяти после
-            прогрева. Медиана 0,0542 мс, P95 — 0,1671 мс. Чтение файлов, запуск
+            прогрева. Медиана 0,0555 мс, P95 — 0,1508 мс. Чтение файлов, запуск
             обработчиков и ручная проверка в замер не входят.
           </p>
           <p>
@@ -578,7 +591,7 @@
           href="https://github.com/KirPonomarev/photo-attribution-engine/blob/main/README.md"
           >README</a
         ><a
-          href="https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/Photo-Attribution-Engine-docs.zip"
+          href="https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-docs.zip"
           >Документация ZIP ↓</a
         ><a
           href="https://github.com/KirPonomarev/photo-attribution-engine/blob/main/docs/APP.md"
@@ -593,7 +606,7 @@
           href="https://github.com/KirPonomarev/photo-attribution-engine/blob/main/docs/API.md"
           >API</a
         ><a
-          href="https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/photo-attribution-engine-0.2.3.tgz"
+          href="https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/photo-attribution-engine-0.3.0.tgz"
           download
           >SDK и CLI ↓</a
         ><a href="https://github.com/KirPonomarev/photo-attribution-engine/blob/main/LICENSE">Лицензия MIT</a>
