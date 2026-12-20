@@ -19,8 +19,9 @@ Choose `07-conflict.jpg` in the file list and select **Трассировка** 
 ## Getting started
 
 - **Browser** — open the demo above, or download the [single HTML file](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine.html) for offline use. Drop a JPEG, TIFF, PNG or WebP file up to 64 MiB. Photos are processed locally. The tool does not write to the original files or publish to a CMS.
-- **macOS on Apple Silicon** — unzip the [application](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-macOS-arm64.zip). The build uses an ad hoc signature and has not been notarized by Apple.
-- **Windows x64** — extract the entire [ZIP](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-Windows-x64.zip) before running the executable. This build has no publisher signature.
+- **macOS on Apple Silicon** — open the [DMG](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-macOS-arm64.dmg), drag the app to Applications and eject the disk image. Launch the installed copy from Applications. The app is ad hoc signed and has not been notarized by Apple.
+- **Windows x64** — run [Setup.exe](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-Windows-x64-Setup.exe) to install for the current user. Launch from Start and uninstall from Settings. The installer has no publisher signature.
+- [Installer checksums](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/INSTALLERS-SHA256.txt) · [Portable ZIPs](https://github.com/KirPonomarev/photo-attribution-engine/releases/tag/v0.3.0) · [Installation tests](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/installers.yml)
 - **Developers** — use Node.js 22+ for the core, or Node.js 24 to build the desktop app. From a source checkout run
 
 ```sh

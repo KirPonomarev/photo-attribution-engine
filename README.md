@@ -1,6 +1,6 @@
 # Photo Attribution Engine
 
-**[Открыть демо](https://kirponomarev.github.io/photo-attribution-engine/)** · [Скачать приложение](https://github.com/KirPonomarev/photo-attribution-engine/releases/latest) · [Разбор проекта](https://kirponomarev.github.io/photo-attribution-engine/case/) · [English](docs/README.en.md)
+**[Скачать для macOS · Apple Silicon](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-macOS-arm64.dmg)** · **[Скачать для Windows · x64](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-Windows-x64-Setup.exe)** · [Открыть демо](https://kirponomarev.github.io/photo-attribution-engine/) · [Разбор проекта](https://kirponomarev.github.io/photo-attribution-engine/case/) · [English](docs/README.en.md)
 
 [![Проверка ядра и интерфейсов](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/check.yml) [![Проверка опубликованных файлов](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/release.yml/badge.svg)](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/release.yml) · Версия 0.3.0 · Правила 1.1.0
 
@@ -41,11 +41,13 @@
 | Вариант | Как запустить |
 |---|---|
 | [Автономный HTML](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine.html) | Сохраните один файл и откройте его в браузере |
-| [macOS · Apple Silicon](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-macOS-arm64.zip) | Распакуйте ZIP и откройте `Photo Attribution Engine.app` |
-| [Windows · x64](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-Windows-x64.zip) | Распакуйте папку целиком и запустите `Photo Attribution Engine.exe` |
+| [macOS · Apple Silicon · DMG](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-macOS-arm64.dmg) | Откройте DMG, перетащите приложение в «Программы» и запустите оттуда |
+| [Windows · x64 · Setup.exe](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-Windows-x64-Setup.exe) | Запустите установщик. Приложение появится в меню «Пуск». Права администратора не нужны |
 | [SDK и CLI](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/photo-attribution-engine-0.3.0.tgz) | Локальный npm-пакет для Node.js 22+ · [Инструкция](docs/API.md) |
 
-На Mac используется локальная подпись без нотариального заверения Apple. Сборка для Windows без подписи издателя. Если запуск ограничен, используйте HTML.
+На Mac используется локальная подпись без нотариального заверения Apple. Сборка для Windows без подписи издателя. Если система ограничивает запуск, используйте [браузерную версию](https://kirponomarev.github.io/photo-attribution-engine/).
+
+[Установка и удаление](docs/APP.md) · [SHA-256 установщиков](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/INSTALLERS-SHA256.txt) · [Проверка установки](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/installers.yml) · [ZIP для Mac](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-macOS-arm64.zip) · [ZIP для Windows](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-Windows-x64.zip)
 
 [Скачать документацию и демо одним архивом](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-docs.zip) · [Контрольные суммы](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/SHA256SUMS.txt) · [Все версии](https://github.com/KirPonomarev/photo-attribution-engine/releases) · [Руководство](docs/APP.md)
 

@@ -2,11 +2,17 @@
 
 [Открыть в браузере](https://kirponomarev.github.io/photo-attribution-engine/) · [Скачать сборки](https://github.com/KirPonomarev/photo-attribution-engine/releases/latest) · [Посмотреть разбор](https://kirponomarev.github.io/photo-attribution-engine/case/)
 
-## Открыть утилиту
+## Установка и запуск
 
 - **Браузер.** Откройте файл `Photo-Attribution-Engine.html` в отдельной вкладке современного браузера. Все необходимое встроено в файл.
-- **macOS на Apple Silicon.** Распакуйте ZIP и откройте `Photo Attribution Engine.app`.
-- **Windows x64.** Распакуйте всю папку из ZIP и запустите `Photo Attribution Engine.exe` внутри нее. Сохраните рядом остальные файлы сборки.
+- **macOS на Apple Silicon.** Скачайте [образ DMG](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-macOS-arm64.dmg), откройте его и перетащите Photo Attribution Engine на значок «Программы». Дождитесь окончания копирования. Извлеките диск в Finder и запустите приложение из «Программ».
+- **Windows x64.** Запустите [Setup.exe](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-Windows-x64-Setup.exe). Установка выполняется для текущего пользователя. Ярлык в меню «Пуск» создается автоматически, значок на рабочем столе можно добавить по желанию.
+
+Перед обновлением скопируйте готовые подписи и закройте приложение. На Mac замените предыдущую копию в «Программах». На Windows запустите новый установщик. Если вы пользовались версией из ZIP, после проверки новой версии можно убрать старую распакованную папку.
+
+Чтобы удалить приложение, закройте его. На Mac переместите его из «Программ» в Корзину. На Windows откройте «Параметры → Приложения → Установленные приложения», выберите Photo Attribution Engine и нажмите «Удалить».
+
+[Контрольные суммы установщиков](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/INSTALLERS-SHA256.txt) · [Переносные сборки в ZIP](https://github.com/KirPonomarev/photo-attribution-engine/releases/tag/v0.3.0)
 
 Настольные версии предназначены для локального тестирования. У Mac-сборки локальная подпись ad hoc без нотариального заверения Apple. Версия для Windows без подписи издателя. Если запуск ограничен политикой устройства, используйте HTML.
 
