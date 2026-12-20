@@ -66,6 +66,103 @@ try {
     'seven trace rows should fit the first view',
   );
   const firstBounds = await p.locator('#app').boundingBox();
+
+  async function snapshot(id) {
+    if (process.env.PAE_VISUAL) {
+      await p.screenshot({
+        path: join(process.env.PAE_VISUAL, name + '-' + id + '.png'),
+        scale: 'css',
+        fullPage: true,
+      });
+    }
+  }
+  async function layout(width, height) {
+    const diagnostics = await p.evaluate(() => {
+      const el = (selector) => document.querySelector(selector);
+      const rect = (selector) => el(selector).getBoundingClientRect();
+      const clipped = [
+        '#app',
+        '#tools',
+        '#tabs',
+        '#trace',
+        '#open',
+        '#prev',
+        '#next',
+        '#copy',
+        '#spec',
+        '#menus',
+        'footer',
+        'body',
+        '#tree',
+        '#log',
+        '#credit',
+      ].filter((selector) => {
+        const n = el(selector);
+        return (
+          n.scrollWidth > n.clientWidth + 1 ||
+          (['#log', '#tree', '#spec', '#credit'].includes(selector) &&
+            n.scrollHeight > n.clientHeight + 1)
+        );
+      });
+      const heights = ['#filename', '#open', '#prev', '#next', '#trace', '#copy', '#credit'].map(
+        (s) => rect(s).height,
+      );
+      const fonts = [
+        '#open',
+        '#trace',
+        '#copy',
+        '#spec dt',
+        '#log',
+        '#credit',
+        '#filename',
+        '#menus button',
+      ].map((s) => getComputedStyle(el(s)).fontSize);
+      const centered = [
+        ['#open', '#prev', '#filename'],
+        ['#copy', '#trace', '#credit'],
+      ].map((selectors) => {
+        const centers = selectors.map((s) => rect(s).top + rect(s).height / 2);
+        return Math.max(...centers) - Math.min(...centers);
+      });
+      const aligned = [
+        ['#open', '#copy'],
+        ['#filename', '#credit'],
+        ['#trace', '#pager'],
+      ].map(([a, b]) =>
+        Math.max(Math.abs(rect(a).left - rect(b).left), Math.abs(rect(a).right - rect(b).right)),
+      );
+      return { clipped, heights, fonts, centered, aligned, wire: !el('#wire').hasAttribute('hidden') };
+    });
+    const label = name + ' ' + width + 'x' + height + ' ' + JSON.stringify(diagnostics);
+    assert.deepEqual(diagnostics.clipped, [], label);
+    if (width >= 750) {
+      assert.deepEqual(
+        diagnostics.fonts,
+        ['13px', '13px', '13px', '13px', '12px', '14px', '13px', '13px'],
+        label,
+      );
+      assert(
+        diagnostics.heights.every((v) => v === 28),
+        label,
+      );
+      assert(
+        diagnostics.centered.every((v) => v <= 0.5),
+        label,
+      );
+      assert(diagnostics.wire, label);
+      assert(
+        diagnostics.aligned.every((v) => v <= 0.5),
+        label,
+      );
+    } else {
+      assert(
+        diagnostics.heights.every((v) => v === 34),
+        label,
+      );
+    }
+    await snapshot(width + 'x' + height);
+  }
+  await layout(firstBounds.width, firstBounds.height);
   if (process.env.PAE_SCREEN) await p.screenshot({ path: process.env.PAE_SCREEN });
   const wire = await p.locator('#wire .line').getAttribute('d');
   await p.locator('.part').last().hover();
@@ -79,12 +176,15 @@ try {
   await menu('edit', 'все готовые');
   assert.equal((await copies())[1].split('\n').length, 8);
   await click('[data-filter=review]');
+  await snapshot('filters');
   assert.equal(await p.locator('.listrow').count(), 4);
   await p.locator('.listrow').filter({ hasText: '07-conflict' }).click();
   await click('#trace');
+  await snapshot('graph');
   assert.match(await text('#dialog'), /creators_disagree/);
-  await click('#dismiss');
-  await click('#copy');
+  await p.locator('#dialog button').filter({ hasText: 'Проверить…' }).click();
+  assert.equal((await copies()).length, 2);
+  await snapshot('author');
   assert.equal(await p.locator('input[type=radio]:checked').count(), 0);
   assert(await p.locator('.edit .buttons button:last-child').isDisabled());
   assert.equal((await copies()).length, 2);
@@ -163,33 +263,36 @@ try {
       [730, 480],
       [756, 426],
       [836, 470],
+      [929, 503],
+      [920, 460],
+      [960, 520],
+      [970, 480],
+      [1104, 621],
       [1280, 720],
       [1920, 1080],
     ]) {
       await p.setViewportSize({ width, height });
       await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-      const overflow = await p.evaluate(() =>
-        [
-          '#app',
-          '#tools',
-          '#tabs',
-          '#credit',
-          '#trace',
-          '#copy',
-          '#spec',
-          '#menus',
-          'footer',
-          'body',
-        ].filter((s) => {
-          const node = document.querySelector(s);
-          return node.scrollWidth > node.clientWidth + 1;
-        }),
-      );
-      assert.deepEqual(overflow, [], name + ' ' + width + ' ' + overflow);
+      await layout(width, height);
     }
     await click('#min');
     await p.waitForSelector('body.collapsed');
     await click('#min');
+  } else if (process.platform === 'darwin') {
+    assert(await p.locator('body.mac').count(), 'macOS host marker');
+    assert(await p.locator('#max').isHidden(), 'macOS uses its native window buttons');
+    const win = await runtime.browserWindow(p);
+    for (const [width, height] of [
+      [756, 426],
+      [960, 520],
+      [1104, 621],
+      [1104, 460],
+    ]) {
+      await win.evaluate((w, [x, y]) => w.setContentSize(x, y, false), [width, height]);
+      await p.waitForFunction(([x, y]) => innerWidth === x && innerHeight === y, [width, height]);
+      await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      await layout(width, height);
+    }
   } else {
     await click('#max');
     await p.waitForTimeout(500);

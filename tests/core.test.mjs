@@ -19,6 +19,8 @@ for (const item of gold)
     const row = analyze(read(item.file), item.file);
     assert.equal(row.status, item.status);
     assert.equal(row.credit, item.credit);
+    assert.equal(row.author, item.author);
+    assert.equal(row.agency, item.agency);
     if ('suggestion' in item) assert.equal(row.suggestion, item.suggestion);
     if (item.reason) assert.ok(row.reasons.includes(item.reason));
     if (item.status === 'ready') {

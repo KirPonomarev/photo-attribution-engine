@@ -16,6 +16,7 @@ import { busy, clipboard, edit, help, list, policy, trace } from './dialogs.js';
 declare const VERSION: string;
 type Command = 'close' | 'minimize' | 'maximize';
 const host = (window as Window & { paeWindow?: (cmd: Command) => void }).paeWindow;
+const isMac = (window as Window & { paeMac?: boolean }).paeMac === true;
 const app = byId('app'),
   dialog = byId<HTMLDialogElement>('dialog'),
   files = byId<HTMLInputElement>('files');
@@ -56,7 +57,7 @@ function stats(f: Frame) {
     ['Профиль', f.result.agency ?? '—'],
   ]) {
     const line = make('div');
-    const data = make('dd', value, value.length > 8 ? 'long' : '');
+    const data = make('dd', value);
     data.title = value;
     line.append(make('dt', name), data);
     stats.append(line);
@@ -232,7 +233,7 @@ function menu(trigger: HTMLButtonElement) {
       ['Развернуть', () => sizeWindow('maximize')],
     ],
     file: [
-      ['Открыть…', open, '⌘ / Ctrl O'],
+      ['Открыть…', open, /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘O' : 'Ctrl+O'],
       ['Список файлов', () => pick()],
       ['Открыть демо', () => void load('demo')],
     ],
@@ -284,6 +285,16 @@ function menu(trigger: HTMLButtonElement) {
 for (const t of all('[data-menu]')) {
   t.setAttribute('aria-expanded', 'false');
   t.onclick = () => menu(t);
+  t.onpointerenter = (event) => {
+    if (
+      event.pointerType === 'mouse' &&
+      !popup.hidden &&
+      t.getAttribute('aria-expanded') !== 'true' &&
+      t.closest('#menus') &&
+      document.querySelector('#menus [aria-expanded=true]')
+    )
+      menu(t);
+  };
 }
 document.addEventListener('pointerdown', (e) => {
   if (!(e.target as Element).closest('#popup,[data-menu]')) dismiss();
@@ -299,6 +310,15 @@ document.addEventListener('keydown', (e) => {
       dismiss();
       t?.focus();
       return;
+    }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const options = all('#menus button');
+      const index = options.findIndex((b) => b.getAttribute('aria-expanded') === 'true');
+      if (index >= 0) {
+        e.preventDefault();
+        menu(options[(index + (e.key === 'ArrowRight' ? 1 : -1) + options.length) % options.length]);
+        return;
+      }
     }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
@@ -398,4 +418,6 @@ document.ondrop = (e) => {
   if (!dialog.open && !controller) void load(Array.from(e.dataTransfer?.files ?? []));
 };
 document.body.classList.toggle('native', !!host);
+document.body.classList.toggle('mac', isMac);
+window.addEventListener('blur', dismiss);
 void load('demo');

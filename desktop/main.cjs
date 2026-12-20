@@ -4,14 +4,14 @@ const isMac = process.platform === 'darwin';
 
 function create() {
   const { width: w, height: h } = screen.getPrimaryDisplay().workAreaSize;
-  const width = Math.round(Math.min(1104, Math.max(756, Math.min(w - 48, ((h - 48) * 16) / 9))));
+  const width = Math.round(Math.max(756, Math.min(960, w - 48)));
   const win = new BrowserWindow({
     title: 'Photo Attribution Engine',
     width,
-    height: Math.round((width * 9) / 16),
+    height: Math.max(426, Math.min(520, h - 48)),
     minWidth: 756,
     minHeight: 426,
-    frame: false,
+    ...(isMac ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 11 } } : { frame: false }),
     show: false,
     backgroundColor: '#303b37',
     webPreferences: {

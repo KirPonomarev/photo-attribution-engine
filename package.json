@@ -1,6 +1,6 @@
 {
   "name": "photo-attribution-engine",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Offline photo attribution utility, editorial rules and batch CLI",
   "private": true,
   "license": "UNLICENSED",
@@ -28,8 +28,10 @@
     "rules",
     "examples",
     "THIRD_PARTY_NOTICES.md",
-    "docs/API.md",
-    "docs/APP.md"
+    "docs",
+    "reports",
+    "tests/corpus.json",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && node tools/build.mjs",

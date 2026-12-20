@@ -1,19 +1,27 @@
-name: Check photo credits
-on: [push, pull_request]
+name: Check Photo Attribution Engine
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   verify:
+    name: Core / ${{ matrix.os }} / Node ${{ matrix.node }}
+    timeout-minutes: 12
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         node: [22, 24]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
@@ -23,3 +31,73 @@ jobs:
       - run: npm pack --ignore-scripts
       - if: matrix.os == 'ubuntu-latest' && matrix.node == 24
         run: npm run test:browser
+      - name: Save per-run benchmark and control scores
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        run: |
+          mkdir -p local/metrics
+          node tools/evaluate.mjs > local/metrics/synthetic.json
+          node tools/bench.mjs > local/metrics/benchmark.json
+      - if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality
+          path: local/metrics/
+          if-no-files-found: error
+          retention-days: 14
+
+  interface:
+    name: Interface / ${{ matrix.os }}
+    needs: verify
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm --prefix desktop ci --ignore-scripts
+      - run: npm run build
+      - name: Test HTML in Chromium and WebKit
+        if: runner.os == 'Linux'
+        run: |
+          npm --prefix desktop exec -- playwright install --with-deps chromium webkit
+          npm run test:ui
+          npm pack --ignore-scripts
+          mkdir -p local/release
+          cp dist/Photo-Attribution-Engine.html *.tgz docs/APP.md THIRD_PARTY_NOTICES.md local/release/
+      - name: Build and exercise macOS arm64
+        if: runner.os == 'macOS'
+        run: |
+          node desktop/build.mjs darwin arm64
+          node desktop/check.mjs app "local/desktop/Photo Attribution Engine-darwin-arm64/Photo Attribution Engine.app/Contents/MacOS/Photo Attribution Engine"
+          mkdir -p local/release
+          ditto -c -k --norsrc --keepParent "local/desktop/Photo Attribution Engine-darwin-arm64" local/release/Photo-Attribution-Engine-macOS-arm64.zip
+      - name: Build Windows x64
+        if: runner.os == 'Windows'
+        run: node desktop/build.mjs win32 x64
+      - name: Exercise Windows x64
+        if: runner.os == 'Windows'
+        run: node desktop/check.mjs app "local/desktop/Photo Attribution Engine-win32-x64/Photo Attribution Engine.exe"
+      - name: Archive Windows application
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path local/release
+          Compress-Archive -Path 'local/desktop/Photo Attribution Engine-win32-x64' -DestinationPath local/release/Photo-Attribution-Engine-Windows-x64.zip
+      - name: Stage tested builds on manual runs only
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate-${{ runner.os }}
+          path: local/release/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

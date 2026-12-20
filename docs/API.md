@@ -1,8 +1,19 @@
-# Контракт Photo Attribution Engine 0.1
+# Photo Attribution Engine 0.2.1 · интерфейсы разработчика
+
+## Установка
+
+В отдельной папке рядом с `photo-attribution-engine-0.2.1.tgz` выполните
+
+```sh
+npm install --offline --ignore-scripts --no-audit --no-fund ./photo-attribution-engine-0.2.1.tgz
+npx --offline photo-credit --demo --json
+```
+
+Пакет устанавливается из локального архива. В исходниках выполните `npm ci --ignore-scripts` и `npm run build`.
 
 ## Командная строка
 
-В примерах `photo-credit` — команда установленного пакета. В переносимой версии используйте `./photo-credit` на Mac или `.\photo-credit.cmd` на Windows.
+В примерах замените `photo-credit` на `npx --offline photo-credit` после установки архива или на `node dist/photo-credit.cjs` в корне исходников. Приложения для Mac и Windows запускаются отдельно. Флаг `--rules` принимает путь к собственному JSON-профилю.
 
 ```sh
 photo-credit --demo
@@ -31,20 +42,43 @@ photo-credit --jobs 3 --rules rules/editorial.json ./photos
 
 Отчет может содержать имена, названия файлов и фрагменты описаний. Не прикладывайте отчеты с внутренними данными к публичным задачам.
 
+### Кадр 07 · сокращенный ответ
+
+```json
+{
+  "status": "review",
+  "credit": null,
+  "suggestion": null,
+  "author": null,
+  "agency": "Reuters",
+  "reasons": ["creators_disagree"],
+  "trace": {
+    "ruleVersion": "1.0.0",
+    "rule": "reuters.format",
+    "authorFrom": ["IPTC.By-line", "XMP.dc:creator"],
+    "agencyFrom": ["IPTC.Credit", "XMP.photoshop:Credit"]
+  }
+}
+```
+
+При интеграции связывайте ответ с версией вложения. Вставляйте только `credit` при `status === 'ready'`. Если редактор успел заменить снимок или исправить строку вручную, отложенный результат предыдущей проверки надо отбросить.
+
 ## TypeScript / JavaScript
+
+Пример запускается из корня собранных исходников как модуль `.mjs`. При использовании установленного пакета укажите путь к своему снимку и профилю.
 
 ```ts
 import { analyze, createEngine, fromTags, messages } from 'photo-attribution-engine';
 import { readFile } from 'node:fs/promises';
 
-const file = await readFile('sample.jpg');
-const result = analyze(file, 'sample.jpg');
+const file = await readFile('examples/02-newsroom.jpg');
+const result = analyze(file, '02-newsroom.jpg');
 if (result.credit) console.log(result.credit);
 else console.log(result.reasons.map(reason => messages[reason]));
 
 const rules = JSON.parse(await readFile('rules/editorial.json', 'utf8'));
 const local = createEngine(rules);
-const replay = local.analyze(file, 'sample.jpg');
+const replay = local.analyze(file, '02-newsroom.jpg');
 const demo = fromTags({ iptc: { 'By-line': 'Mila Rowe', Credit: 'Reuters' } });
 ```
 
@@ -68,7 +102,19 @@ const approved = results.filter(row => row.status === 'ready');
 
 ```sh
 curl http://127.0.0.1:7077/health
-curl --data-binary @sample.jpg -H 'Content-Type: image/jpeg' 'http://127.0.0.1:7077/v1/credit?name=sample.jpg'
+curl --data-binary @examples/07-conflict.jpg -H 'Content-Type: image/jpeg' 'http://127.0.0.1:7077/v1/credit?name=07-conflict.jpg'
 ```
+
+Выполните запросы во втором терминале из корня исходников. `GET /health` возвращает версию правил. `POST /v1/credit` возвращает HTTP 200 и решение, в том числе при расхождении авторов. В таком случае статус решения — `review`.
+
+| HTTP | Значение |
+|---|---|
+| 400 | Ошибка чтения запроса |
+| 403 | Запрос содержит Origin или неверный Host |
+| 404 | Метод или путь не поддерживается |
+| 413 | Превышен лимит 64 МиБ |
+| 415 | Тип содержимого не поддерживается |
+| 422 | Неизвестный формат или ошибка разбора файла |
+| 429 | Уже обрабатываются два запроса |
 
 Принимает только содержимое файла с типом image/jpeg, image/tiff, image/png, image/webp или application/octet-stream. Параметр name необязателен. Путь к локальному файлу или URL в теле не обрабатывается. При ошибке формата возможны ответы 415 и 422, при превышении лимита 413. Сервер слушает 127.0.0.1, отклоняет запросы с заголовком Origin и не ведет журнал снимков. Для интеграции веб-страницы используйте модуль браузера. Сервер предназначен для локального тестирования без внешней публикации.

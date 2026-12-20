@@ -17,7 +17,7 @@
       <main id="app">
         <header id="title">
           <button id="system" data-menu="system" title="Окно" aria-label="Меню окна"><i></i></button>
-          <span>Photo Attribution Engine&nbsp; <span id="version"></span></span>
+          <span>Photo Attribution Engine <span id="version"></span></span>
           <button id="min" title="Свернуть" aria-label="Свернуть"><i></i></button>
           <button id="max" title="Развернуть" aria-label="Развернуть"><i></i></button>
         </header>
@@ -30,32 +30,27 @@
         </nav>
         <div id="tools">
           <button id="filename" class="sunken" title="Список файлов">
-            <svg class="paper" viewBox="0 0 18 20" aria-hidden="true">
-              <path d="M2 1H12L17 6V19H2Z" fill="#eacb91" />
-              <path d="M12 1V7H17M5 10H14M5 13H12M5 16H10" />
+            <svg class="paper" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 1.5h6l4 4v9H3z M9 1.5v4h4 M5.5 8.5h5 M5.5 11H9" />
             </svg>
-            <span id="name">Чтение…</span>
+            <span id="name">Чтение…</span
+            ><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
           </button>
           <div id="pager">
-            <button
-              class="silver"
-              id="prev"
-              title="Предыдущий кадр  ←"
-              aria-label="Предыдущий кадр"
-            ></button>
+            <button class="silver" id="prev" title="Предыдущий кадр  ←" aria-label="Предыдущий кадр">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5" /></svg>
+            </button>
             <output id="count"></output>
-            <button
-              class="silver"
-              id="next"
-              title="Следующий кадр  →"
-              aria-label="Следующий кадр"
-            ></button>
+            <button class="silver" id="next" title="Следующий кадр  →" aria-label="Следующий кадр">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+            </button>
           </div>
           <button id="open" class="silver">
-            <svg viewBox="0 0 22 17" aria-hidden="true">
-              <path fill="#efd29e" d="M1 2H8L11 5H21V16H1Z" />
-              <path stroke="#ffe8b7" d="M2 6H20" /></svg
-            >Открыть…
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M1 4a1 1 0 0 1 1-1h4l1.5 1.6H14a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1zM1 6.7h14"
+              /></svg
+            ><span>Открыть…</span>
           </button>
         </div>
         <div id="work">
@@ -85,16 +80,16 @@
             <div class="actions">
               <div class="sunken" id="credit" aria-live="polite"></div>
               <button id="trace">
-                <svg viewBox="0 0 18 19" aria-hidden="true">
-                  <path d="M4 13L9 9L12 5" />
-                  <path d="M1 13H6V18H1ZM10 1H15V6H10Z" /></svg
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M2 10.5h4v4H2zM10 1.5h4v4h-4zM4 10.5V8h8V5.5" /></svg
                 ><span>Трассировка</span>
               </button>
               <button class="silver" id="copy">
-                <svg viewBox="0 0 21 20" aria-hidden="true">
-                  <path fill="#c6c5bb" d="M2 1H15V14H2Z" />
-                  <path fill="#929793" d="M7 6H20V19H7Z" />
-                  <path d="M8 18V7H19M3 13V2H14" stroke="#f2f1e7" /></svg
+                <svg class="copy-symbol" viewBox="0 0 16 16" aria-hidden="true">
+                  <rect x="5.5" y="5.5" width="8.5" height="9" rx="1.5" />
+                  <path d="M3 10H2.5a1 1 0 0 1-1-1V2.5a1 1 0 0 1 1-1H9a1 1 0 0 1 1 1V3" /></svg
+                ><svg class="edit-symbol" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="m2 14 1-4 8.6-8.5 3 3L6 13z M9.5 3.5l3 3" /></svg
                 ><span>Копировать</span>
               </button>
             </div>
@@ -117,7 +112,9 @@
         <dialog id="dialog" aria-labelledby="heading">
           <div class="cap">
             <span id="heading"></span>
-            <button id="dismiss" aria-label="Закрыть" title="Закрыть  Esc">×</button>
+            <button id="dismiss" aria-label="Закрыть" title="Закрыть  Esc">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m-8 0 8-8" /></svg>
+            </button>
           </div>
           <div id="content"></div>
         </dialog>

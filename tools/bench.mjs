@@ -20,6 +20,7 @@ console.log(
     {
       scope:
         'Synthetic metadata, warm in-memory parse and decision only. No I/O, worker startup or human time.',
+      version: JSON.parse(readFileSync('package.json', 'utf8')).version,
       node: process.version,
       platform: process.platform,
       arch: process.arch,

@@ -42,7 +42,9 @@ export function preview(host: HTMLElement, source?: string, illustration?: numbe
     art.style.backgroundPosition =
       ((illustration % 4) * 100) / 3 + '% ' + (Math.floor(illustration / 4) * 100) / 3 + '%';
     host.title = 'Демо · иллюстрация к тестовым метаданным';
-    host.append(art);
+    const tile = make('div', '', 'tile');
+    tile.append(art);
+    host.append(tile);
   } else if (source) {
     host.title = 'Открыть снимок целиком';
     const img = make('img');

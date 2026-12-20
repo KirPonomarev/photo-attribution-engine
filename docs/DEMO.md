@@ -1,14 +1,24 @@
-# Иллюстрации для демо
+# Проверка на примерах
 
-Файл `assets/demo.png` содержит сетку из 16 черно-белых иллюстраций. Первые 14 используются по порядку списка `tests/corpus.json`. Изображение и тестовые метаданные независимы. Источник композиции второго кадра — утвержденный макет Photo Attribution Engine 06 Trace.
+Нажмите на имя файла в верхней строке. В списке можно перейти к любому из 14 кадров. Для возврата после работы со своими снимками выберите «Файл → Открыть демо».
 
-Запрос для ImageGen сохранен дословно.
+| Кадр | Что проверяем | Ожидаемое поведение |
+|---|---|---|
+| 01 | Автор и архив ТАСС в одной строке | Выделить обе части, сохранить «Фотохроника ТАСС» |
+| 02 | Автор и агентство в XMP | Показать «Фото: Mila Rowe / Reuters» |
+| 03 | Кириллица | Сохранить имя и оформить РИА Новости |
+| 04 | Getty Images | Сформировать подпись Sam Taylor |
+| 05 | Имя найдено только в копирайте | Показать черновик и запросить проверку |
+| 06 | Только агентство | Оставить подпись пустой |
+| 07 | IPTC и XMP указывают разных людей | Показать оба имени без предварительного выбора |
+| 08 | Pool via Getty Images, отдельное поле Source | Сохранить формулировку Pool и запросить проверку |
+| 09 | Кириллица Windows-1251 | Показать восстановленное имя для проверки |
+| 10 | Нет полей атрибуции | Сообщить о нехватке данных |
+| 11 | Shutterstock с явным автором | Применить демонстрационное оформление Shutterstock / Fotodom |
+| 12–14 | PNG, WebP и TIFF | Прочитать автора и три разных агентства |
 
-```text
-Use case: image asset for a photo inspector. Extract the black and white press microphones photograph in the supplied software mockup as the SECOND rectangle (first row, second column) in a 4x4 edge-to-edge rectangular atlas of 16 unique BLACK AND WHITE editorial sample photographs. The result is just a landscape photographic atlas, without the UI, without words or symbols. Landscape canvas, approx 3:2. Grid MUST be exactly FOUR equal-width columns by FOUR equal-height rows, each tile 25% of width by 25% of height, fully touching edge to edge, NO GAPS, ZERO margins, ZERO borders, no labels, no contact sheet numbers. Each tile is its own complete high quality reportage photograph with a different story. Photorealistic 35mm high-contrast black and white silver gelatin photojournalism with proper blacks, white highlights, fine detail. Important: first row second column must precisely recreate the reference's striking shot of four microphones and press photographers with one strong flash at upper right, shallow focus, empty podium, same composition and lighting as the input photo, most important tile. Each photo is tightly composed around the center so it can also work as a small thumbnail. No recognizable public figures, no logos or text, no interface elements anywhere.
-Row 1 left to right: archive press shot of a massive steel truss bridge in low fog; that exact reference microphones photograph; mid-century government facade with stone columns and low sun; pair of silhouetted suited delegates walking away under a huge concrete arch.
-Row 2 left to right: dramatic view overhead of commuters at a zebra crossing; wind-whipped white flags in front of an office tower; photojournalist in profile aiming an SLR toward a press event; an empty legislative assembly hall with curved tiers of empty seats.
-Row 3 left to right: a train pulling into a monumental industrial station; mountainous horizon with a sun shaft and clouds; close up of hands on a mechanical typewriter; fishing trawler in rough ocean.
-Row 4 left to right: big passenger jet on approach over runway; giant satellite dishes in a field; empty sports stadium under floodlights; shadow on the steps of a modern art museum. 
-Each photograph is its own cinematic landscape tile. EXACT FOUR BY FOUR uniform regular matrix, never merge photos together, never vary the tile size. Crop away all software UI and text.
-```
+## Проверить ручной выбор
+
+Откройте кадр 07, затем «Трассировка» → «Проверить…». Оба переключателя пусты. Выберите для примера Илью Орлова и нажмите «Подтвердить». Счетчики изменятся с 8 / 4 / 2 на 9 / 3 / 2. Скопируйте строку. «Правка → Изменить подпись…» → «Сбросить» возвращает исходное решение.
+
+Имена в [примерах](../tests/corpus.json) вымышлены. Журнал и подписи получены из маленьких тестовых файлов. Сценические иллюстрации для интерфейса созданы отдельно с помощью ImageGen и собраны в сетку 4 × 4. Первые 14 иллюстраций соответствуют порядку тестов. Указанные агентства и авторы не являются источниками этих иллюстраций. При открытии собственных файлов приложение использует доступное превью оригинала.

@@ -1,4 +1,4 @@
-# Photo Attribution Engine · 0.2.0
+# Photo Attribution Engine · 0.2.1
 
 ## Открыть утилиту
 
@@ -7,6 +7,10 @@
 - **Windows x64.** Распакуйте всю папку из ZIP и запустите `Photo Attribution Engine.exe` внутри нее. Сохраните рядом остальные файлы сборки.
 
 Настольные версии предназначены для локального тестирования. У Mac-сборки локальная подпись ad hoc без нотариального заверения Apple. Версия для Windows без подписи издателя. Если запуск ограничен политикой устройства, используйте HTML.
+
+## Быстрая проверка
+
+Запустите демо, откройте список по имени файла и выберите `07-conflict.jpg`. Откройте «Трассировка» → «Проверить…». Изначально ни один автор не выбран, кнопка подтверждения недоступна. После подтверждения можно скопировать строку. Чтобы отменить ручной выбор, откройте «Правка → Изменить подпись…» → «Сбросить».
 
 ## Подготовить подпись
 
@@ -26,14 +30,28 @@ JPEG, PNG, WebP и TIFF до 64 МиБ на файл. Просмотр пикс�
 
 ## Сборка из корня проекта
 
+Эти команды нужны для разработки. Используйте Node.js 24. Инструменты сборки настольных приложений требуют как минимум Node.js 22.12. Для получения зависимостей, браузеров и дистрибутивов Electron нужен доступ к сети или подготовленный кеш.
+
 ```sh
 npm ci --ignore-scripts
 npm run check
 npm --prefix desktop ci --ignore-scripts
 npm --prefix desktop exec -- playwright install chromium webkit
 npm run test:ui
+```
+
+Сборка и проверка на Mac с Apple Silicon
+
+```sh
 node desktop/build.mjs darwin arm64
+node desktop/check.mjs app "local/desktop/Photo Attribution Engine-darwin-arm64/Photo Attribution Engine.app/Contents/MacOS/Photo Attribution Engine"
+```
+
+Сборка и проверка на Windows x64 в PowerShell
+
+```powershell
 node desktop/build.mjs win32 x64
+node desktop/check.mjs app "local/desktop/Photo Attribution Engine-win32-x64/Photo Attribution Engine.exe"
 ```
 
 Автономная версия находится в `dist`. Настольные сборки попадают в `local/desktop`. Для сборки macOS с локальной подписью нужен Mac. Версия Electron закреплена в `desktop/build.mjs`. При наличии локальных архивов можно указать каталог в `ELECTRON_ZIP_DIR`. Системная установка Electron для запуска пакетов не нужна. Команда `node desktop/icons.mjs` пересобирает иконки из векторного исходника.

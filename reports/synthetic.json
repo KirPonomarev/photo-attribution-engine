@@ -1,6 +1,26 @@
 {
   "baseline": {
+    "version": "0.2.1",
     "ruleVersion": "1.0.0",
+    "statuses": {
+      "ready": 8,
+      "review": 4,
+      "blocked": 2
+    },
+    "fieldScores": {
+      "author": {
+        "specified": 11,
+        "correct": 11,
+        "expectedNull": 3,
+        "correctNull": 3
+      },
+      "agency": {
+        "specified": 13,
+        "correct": 13,
+        "expectedNull": 1,
+        "correctNull": 1
+      }
+    },
     "files": 14,
     "readErrors": 0,
     "matched": 14,

@@ -31,9 +31,9 @@ function draw() {
     t = tree.getBoundingClientRect();
   const word = anchor.getBoundingClientRect(),
     right = byId('inspector').getBoundingClientRect();
-  const unit = parseFloat(getComputedStyle(byId('app')).fontSize);
+  const legend = byId('legend').getBoundingClientRect();
   if (
-    right.left < bounds.left + unit * 10 ||
+    right.left < bounds.left + 100 ||
     r.top + r.height / 2 < t.top ||
     r.top + r.height / 2 >= t.bottom ||
     word.right < c.left ||
@@ -43,15 +43,18 @@ function draw() {
   const px = (v: number) => Math.round(v) + 0.5;
   const x = px((Math.max(word.left, c.left) + Math.min(word.right, c.right)) / 2 - bounds.left);
   const y = px(c.top - bounds.top);
-  const lane = px(right.left - bounds.left + unit * 0.34);
-  const gap = px(byId('result').getBoundingClientRect().top - bounds.top + 0.46 * unit);
-  const end = px(t.left - bounds.left - 0.1 * unit);
+  const lane = px((right.left + t.left) / 2 - bounds.left - 1);
+  const gap = px((byId('result').getBoundingClientRect().top + legend.top) / 2 - bounds.top);
+  const end = px(t.left - bounds.left - 1);
   const middle = px(r.top + r.height / 2 - bounds.top);
-  const size = unit * 0.24;
-  if (x < byId('legend').getBoundingClientRect().right - bounds.left + size) return;
+  const size = 3;
+  const channel = Math.max(x, px(legend.right - bounds.left + 5));
   wire
     .querySelector('.line')!
-    .setAttribute('d', ['M', x, y, 'V', gap, 'H', lane, 'V', middle, 'H', end - size].join(' '));
+    .setAttribute(
+      'd',
+      ['M', x, y, 'V', y - 5, 'H', channel, 'V', gap, 'H', lane, 'V', middle, 'H', end - size].join(' '),
+    );
   wire
     .querySelector('.ends')!
     .setAttribute(
