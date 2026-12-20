@@ -9,16 +9,22 @@ const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
 assert.match(version, /^\d+\.\d+\.\d+$/);
 const base =
   'https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v' + version + '/';
-const files = {
-  darwin: ['Photo-Attribution-Engine-macOS-arm64.zip'],
-  win32: ['Photo-Attribution-Engine-Windows-x64.zip'],
-  linux: [
-    'Photo-Attribution-Engine.html',
-    'photo-attribution-engine-' + version + '.tgz',
-    'Photo-Attribution-Engine-source.zip',
-    'Photo-Attribution-Engine-docs.zip',
-  ],
-};
+const installerMode = process.argv.includes('--installers');
+const files = installerMode
+  ? {
+      darwin: ['Photo-Attribution-Engine-macOS-arm64.dmg'],
+      win32: ['Photo-Attribution-Engine-Windows-x64-Setup.exe'],
+    }
+  : {
+      darwin: ['Photo-Attribution-Engine-macOS-arm64.zip'],
+      win32: ['Photo-Attribution-Engine-Windows-x64.zip'],
+      linux: [
+        'Photo-Attribution-Engine.html',
+        'photo-attribution-engine-' + version + '.tgz',
+        'Photo-Attribution-Engine-source.zip',
+        'Photo-Attribution-Engine-docs.zip',
+      ],
+    };
 const selected = process.argv.includes('--all') ? Object.values(files).flat() : files[process.platform];
 assert.ok(selected, 'Supported platforms: macOS, Windows, Linux');
 const dir = 'local/downloads';
@@ -45,7 +51,8 @@ function download(name) {
   );
   return target;
 }
-const manifest = readFileSync(download('SHA256SUMS.txt'), 'utf8').trim().split(/\r?\n/);
+const manifestName = installerMode ? 'INSTALLERS-SHA256.txt' : 'SHA256SUMS.txt';
+const manifest = readFileSync(download(manifestName), 'utf8').trim().split(/\r?\n/);
 for (const name of selected) {
   const matches = manifest.filter((s) => s.slice(66) === name && /^[a-f0-9]{64}  /.test(s));
   assert.equal(matches.length, 1, 'Missing or ambiguous checksum for ' + name);
