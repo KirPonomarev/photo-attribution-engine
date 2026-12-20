@@ -2,7 +2,7 @@
   "reference": "IPTC 2024.1",
   "url": "https://iptc.org/std/photometadata/examples/IPTC-PhotometadataRef-Std2024.1.jpg",
   "sha256": "adb4d638d98b7a08272b8fd6937998b986a481d586c38aff0c3b7d5d266e5dbe",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "ruleVersion": "1.0.0",
   "matchedCreatorFields": [
     "IPTC.By-line",

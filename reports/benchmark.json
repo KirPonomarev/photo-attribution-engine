@@ -1,12 +1,12 @@
 {
   "scope": "Synthetic metadata, warm in-memory parse and decision only. No I/O, worker startup or human time.",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "node": "v26.7.0",
   "platform": "darwin",
   "arch": "arm64",
   "ruleVersion": "1.0.0",
   "files": 14,
   "measurements": 1400,
-  "medianMs": 0.052,
-  "p95Ms": 0.1522
+  "medianMs": 0.0542,
+  "p95Ms": 0.1671
 }

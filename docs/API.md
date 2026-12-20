@@ -1,11 +1,11 @@
-# Photo Attribution Engine 0.2.2 · интерфейсы разработчика
+# Photo Attribution Engine 0.2.3 · интерфейсы разработчика
 
 ## Установка
 
-В отдельной папке рядом с `photo-attribution-engine-0.2.2.tgz` выполните
+В отдельной папке рядом с `photo-attribution-engine-0.2.3.tgz` выполните
 
 ```sh
-npm install --offline --ignore-scripts --no-audit --no-fund ./photo-attribution-engine-0.2.2.tgz
+npm install --offline --ignore-scripts --no-audit --no-fund ./photo-attribution-engine-0.2.3.tgz
 npx --offline photo-credit --demo --json
 ```
 

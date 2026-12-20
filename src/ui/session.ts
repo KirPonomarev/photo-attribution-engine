@@ -1,10 +1,11 @@
 import { analyzeFiles, type BatchRecord, type Field, messages } from '../browser.js';
 
-declare const DEMO: [string, string][];
+export type Photo = (typeof import('../../assets/photos.json'))[number] & { src: string };
+declare const DEMO: [string, string, Photo][];
 declare const WORKER64: string;
 export type Status = BatchRecord['status'];
 export type Selection = { text: string; creator?: Field };
-export type Frame = { file: File; result: BatchRecord; selected?: Selection; illustration?: number };
+export type Frame = { file: File; result: BatchRecord; selected?: Selection; photo?: Photo };
 export const labels = { ready: 'Готово', review: 'Проверить', blocked: 'Без подписи' };
 export const pad = (n: number) => String(n).padStart(2, '0');
 export const finalCredit = (item: Frame) => item.selected?.text ?? item.result.credit;
@@ -47,7 +48,7 @@ export async function inspect(input: File[] | 'demo', signal: AbortSignal): Prom
   return rows.map((result, i) => ({
     file: files[i],
     result,
-    illustration: input === 'demo' ? i : undefined,
+    photo: input === 'demo' ? DEMO[i][2] : undefined,
   }));
 }
 export function eventLog(item: Frame) {

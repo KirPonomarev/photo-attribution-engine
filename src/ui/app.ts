@@ -11,7 +11,7 @@ import {
   pad,
 } from './session.js';
 import { inspector, queueWire } from './inspector.js';
-import { busy, clipboard, edit, help, list, policy, trace } from './dialogs.js';
+import { busy, clipboard, edit, help, list, photoInfo, policy, trace } from './dialogs.js';
 
 declare const VERSION: string;
 type Command = 'close' | 'minimize' | 'maximize';
@@ -35,11 +35,16 @@ const canPreview = (f: Frame) =>
 function full() {
   const f = item();
   if (!canPreview(f)) return;
-  const view = modal(f.result.fileName + (f.illustration !== undefined ? ' · Демо' : ''), 'zoom');
+  const view = modal(
+    f.photo ? f.photo.place + ' · ' + f.photo.date.split('-').reverse().join('.') : f.result.fileName,
+    f.photo ? 'zoom news' : 'zoom',
+  );
   const photo = make('div', '', 'full-photo');
-  preview(photo, source, f.illustration);
+  preview(photo, f.photo?.src ?? source, f.photo?.caption);
+  photo.title = 'Закрыть';
   photo.onclick = close;
   view.append(photo);
+  if (f.photo) view.append(photoInfo(f.photo, Boolean(host)));
 }
 function size(value: number) {
   if (value < 1024) return value + ' B';
@@ -81,18 +86,30 @@ function go(next: number) {
   byId('flash').hidden = true;
   current = (next + queue.length) % queue.length;
   const f = item();
-  const demo = f.illustration !== undefined;
+  const demo = Boolean(f.photo);
   app.dataset.mode = demo ? 'demo' : 'local';
   byId('name').textContent = f.result.fileName;
   byId('filename').title = (demo ? 'Демо · ' : '') + f.result.fileName + ' · Список файлов';
   byId('count').textContent = pad(current + 1) + ' / ' + pad(queue.length);
-  byId('frame').textContent = 'Кадр ' + pad(current + 1);
+  const frame = byId('frame');
+  frame.replaceChildren(make('span', 'Кадр ' + pad(current + 1)));
+  if (f.photo) frame.append(make('span', f.photo.place, 'cut'));
+  byId('spec-title').textContent = demo ? 'Тестовый файл' : 'Снимок';
+  const byline = byId('byline');
+  byline.hidden = !f.photo;
+  byline.querySelector('span')!.textContent = f.photo?.credit ?? '';
+  byline.title = f.photo ? f.photo.credit + ' · ' + f.photo.license + ' · Об источнике' : '';
+  byline.setAttribute('aria-label', byline.title);
   for (const id of ['prev', 'next']) byId<HTMLButtonElement>(id).disabled = queue.length === 1;
   const picture = byId<HTMLButtonElement>('picture');
   picture.disabled = !canPreview(f);
   if (source) URL.revokeObjectURL(source);
   source = demo || picture.disabled ? undefined : URL.createObjectURL(f.file);
-  preview(picture, source, f.illustration);
+  picture.setAttribute(
+    'aria-label',
+    f.photo ? f.photo.caption + ' Открыть фото и источник' : 'Увеличить снимок',
+  );
+  preview(picture, f.photo?.src ?? source, f.photo?.caption);
   format = '—';
   stats(f);
   refresh();
@@ -168,7 +185,7 @@ async function load(input: File[] | 'demo', force = false) {
 }
 function copy() {
   const value = finalCredit(item());
-  if (value) void clipboard(value);
+  if (value) void clipboard(value, item().photo ? 'Скопирован учебный фотокредит' : undefined);
   else editCurrent();
 }
 function copyReady() {
@@ -176,7 +193,11 @@ function copyReady() {
     const text = finalCredit(f);
     return text ? [f.result.fileName + ' — ' + text] : [];
   });
-  if (rows.length) void clipboard(rows.join('\n'), 'Скопировано подписей · ' + rows.length);
+  if (rows.length)
+    void clipboard(
+      rows.join('\n'),
+      (item().photo ? 'Учебные подписи · ' : 'Скопировано подписей · ') + rows.length,
+    );
   else flash('Готовых подписей нет');
 }
 function fields() {
@@ -387,6 +408,7 @@ byId('title').ondblclick = (e) => {
   if (!(e.target as Element).closest('button')) sizeWindow('maximize');
 };
 byId('picture').onclick = full;
+byId('byline').onclick = full;
 byId('version').textContent = VERSION;
 byId('rules').textContent = 'rules ' + engine.version;
 byId('rules').onclick = policy;

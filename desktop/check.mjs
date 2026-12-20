@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { chromium, webkit, _electron } from 'playwright';
 const [name = 'chromium', binary] = process.argv.slice(2);
 const corpus = JSON.parse(await readFile('tests/corpus.json', 'utf8'));
+const photos = JSON.parse(await readFile('assets/photos.json', 'utf8'));
 const temp = await mkdtemp(join(tmpdir(), 'pae-test-'));
 let runtime;
 try {
@@ -60,7 +61,8 @@ try {
   assert.equal(await text('#name'), corpus[1].file);
   assert.equal(await text('#credit'), corpus[1].credit);
   assert.equal(await p.locator('#log .log').count(), 7);
-  await p.waitForSelector('#wire:not([hidden])');
+  await p.locator('#picture img').evaluate((img) => img.decode());
+  await p.waitForSelector('#wire:not([hidden])', { timeout: 12000 });
   assert(
     await p.locator('#log').evaluate((node) => node.scrollHeight <= node.clientHeight + 1),
     'seven trace rows should fit the first view',
@@ -210,6 +212,16 @@ try {
   await click('.listrow:first-child');
   for (const entry of corpus) {
     await expectFile(entry.file);
+    const photo = photos.find((r) => r.example === entry.file);
+    assert.equal(await text('#byline span'), photo.credit);
+    assert.equal(await p.locator('#picture img').getAttribute('alt'), photo.caption);
+    assert.equal(
+      await p.locator('#picture img').evaluate(async (img) => {
+        await img.decode();
+        return img.naturalWidth;
+      }),
+      1280,
+    );
     assert.equal(await p.locator('#app').getAttribute('data-status'), entry.status, entry.file);
     if (entry.credit) assert.equal(await text('#credit'), entry.credit);
     await click('#next');
@@ -222,10 +234,14 @@ try {
   await p.waitForSelector('#app[data-mode=local]');
   await expectFile('02-newsroom.jpg');
   await p.waitForFunction(() => document.querySelector('#picture img')?.naturalWidth > 0);
-  assert.equal(await p.locator('#picture .atlas').count(), 0);
+  assert(await p.locator('#byline').isHidden());
+  assert.equal(await text('#byline span'), '');
+  assert.equal(await text('#spec-title'), 'Снимок');
+  assert.equal(await text('#legend'), 'Фотокредит');
   assert.equal(await text('#credit'), corpus[1].credit);
   await click('#picture');
   await p.waitForSelector('.zoom .full-photo img');
+  assert.equal(await p.locator('.photo-info').count(), 0);
   await click('#dismiss');
   await click('#next');
   await expectFile('03-archive.jpg');
@@ -256,6 +272,42 @@ try {
   await expectCredits(corpus[2].credit);
   await menu('file', 'Открыть демо');
   await p.waitForSelector('#app[data-mode=demo]');
+  assert.equal(await text('#legend'), 'Учебный фотокредит');
+  await click('#byline');
+  await p.locator('.news img').evaluate((img) => img.decode());
+  assert(
+    await p
+      .locator('.news img')
+      .evaluate(
+        (img) =>
+          getComputedStyle(img).objectFit === 'contain' &&
+          img.clientHeight <= img.parentElement.clientHeight &&
+          img.clientWidth <= img.parentElement.clientWidth,
+      ),
+  );
+  await snapshot('source');
+  const active = photos.find((r) => r.example === corpus[1].file);
+  assert.equal(await text('.news .photo-info p'), active.caption);
+  assert.equal(await text('.photo-links strong'), active.credit);
+  if (name === 'app') assert.equal(await p.locator('.photo-links a').count(), 0);
+  else
+    assert.deepEqual(
+      await p.locator('.photo-links a').evaluateAll((nodes) => nodes.map((a) => a.href)),
+      [active.source, active.terms],
+    );
+  await click('.photo-links button');
+  await p.waitForFunction((s) => window.testCopies.at(-1)?.includes(s), active.source);
+  const attribution = (await copies()).at(-1);
+  assert(
+    attribution.includes(active.credit) &&
+      attribution.includes(active.terms) &&
+      attribution.includes(active.original),
+  );
+  assert(!attribution.includes('Reuters'));
+  await click('#picture');
+  await p.waitForSelector('.news .photo-info');
+  await click('#dismiss');
+  await p.waitForSelector('#flash', { state: 'hidden' });
   if (name !== 'app') {
     for (const [width, height] of [
       [320, 568],

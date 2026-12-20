@@ -1,6 +1,6 @@
 {
   "from": "0.1.0",
-  "to": "0.2.2",
+  "to": "0.2.3",
   "ruleVersion": "1.0.0",
   "originalPackageSha256": "ae14796f7a60d7b26f41589d4825f5ad59d6f205c69e38394c46e66c311568ea",
   "scope": "CLI --json examples, identical files and rules, all row values including trace",

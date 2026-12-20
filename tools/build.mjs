@@ -45,5 +45,34 @@ for (const name of ['exifreader', '@xmldom/xmldom']) {
   notices += (await readFile(root + 'LICENSE', 'utf8')) + '\n\n';
 }
 notices += '\n## JetBrains Mono\n\n' + (await readFile('assets/JetBrains-Mono-OFL.txt', 'utf8'));
-await writeFile('THIRD_PARTY_NOTICES.md', notices);
+const photos = JSON.parse(await readFile('assets/photos.json', 'utf8'));
+const credits = [
+  '# Фотографии демо · Wikimedia Commons',
+  '',
+  'В подборке используются уменьшенные копии Wikimedia Commons шириной 1280 пикселей. Мы не меняли файлы. В окне предпросмотра видна часть кадра. Нажмите на фото, чтобы открыть его целиком.',
+  '',
+  'Имена авторов, источники и условия использования приведены ниже. Лицензия MIT проекта на фотографии не распространяется. Учебные метаданные примеров хранятся отдельно и не описывают эти фотографии.',
+  '',
+  'The demo embeds unmodified 1280 px Wikimedia Commons previews. The interface may crop the display. Each photograph retains the terms linked below, separate from the software license. The simulated agency credits are training data.',
+  '',
+  ...photos.flatMap((p, i) => [
+    '## ' + String(i + 1).padStart(2, '0') + ' · ' + p.place + ' · ' + p.date,
+    '',
+    p.caption,
+    '',
+    '**' +
+      p.credit +
+      '** · [' +
+      p.license +
+      '](' +
+      p.terms +
+      ')' +
+      (p.original ? ' · [Публикация](' + p.original + ')' : ''),
+    '',
+    '[Wikimedia Commons · ' + p.title + '](' + p.source + ')',
+    '',
+  ]),
+].join('\n');
+await writeFile('docs/PHOTOS.md', credits);
+await writeFile('THIRD_PARTY_NOTICES.md', notices + '\n\n' + credits);
 await import('./interface.mjs');

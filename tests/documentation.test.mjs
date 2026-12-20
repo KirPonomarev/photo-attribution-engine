@@ -2,10 +2,32 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, resolve, sep } from 'node:path';
+import { createHash } from 'node:crypto';
 import { analyze, engine } from '../dist/index.mjs';
 const read = (path) => readFileSync(path, 'utf8');
 const json = (path) => JSON.parse(read(path));
 const { version } = json('package.json');
+
+test('all demo previews have a separate, verifiable Commons attribution', () => {
+  const photos = json('assets/photos.json');
+  const cases = json('tests/corpus.json');
+  assert.deepEqual(
+    photos.map((p) => p.example),
+    cases.map((c) => c.file),
+  );
+  assert.equal(new Set(photos.map((p) => p.sha256)).size, cases.length);
+  const credits = read('docs/PHOTOS.md');
+  assert.ok(read('THIRD_PARTY_NOTICES.md').includes(credits));
+  for (const p of photos) {
+    const bytes = readFileSync('assets/photos/' + p.image);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), p.sha256, p.image);
+    assert.equal(new URL(p.source).origin, 'https://commons.wikimedia.org');
+    assert.ok(p.terms.startsWith('https://'));
+    for (const field of [p.credit, p.source, p.title, p.license, p.terms, p.caption]) {
+      assert.ok(field && credits.includes(field), p.image);
+    }
+  }
+});
 
 test('package metadata and offline HTML carry the project and third-party licenses', () => {
   for (const dir of ['', 'desktop/']) {

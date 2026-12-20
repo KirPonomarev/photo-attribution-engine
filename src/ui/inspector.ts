@@ -194,13 +194,18 @@ export function inspector(item: Frame, edit: () => void) {
       : 'Проверить…'
     : 'Копировать';
   copy.title = review ? 'Сверить метаданные и подтвердить подпись' : 'Скопировать фотокредит';
-  legend.textContent = item.selected
+  const label = item.selected
     ? 'Вручную'
     : review
       ? r.status === 'blocked'
         ? 'Без подписи'
         : 'Проверить'
       : 'Фотокредит';
+  legend.textContent = item.photo
+    ? label === 'Фотокредит'
+      ? 'Учебный фотокредит'
+      : label + ' · демо'
+    : label;
   legend.classList.toggle('warn', review);
   credit.replaceChildren();
   credit.title = text ?? reasons(item).join('\n');

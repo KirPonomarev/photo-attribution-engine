@@ -35,20 +35,12 @@ export function flash(message: string) {
   clearTimeout(timer);
   timer = window.setTimeout(() => (node.hidden = true), 2250);
 }
-export function preview(host: HTMLElement, source?: string, illustration?: number) {
+export function preview(host: HTMLElement, source?: string, caption?: string) {
   host.replaceChildren();
-  if (illustration !== undefined) {
-    const art = make('div', '', 'atlas');
-    art.style.backgroundPosition =
-      ((illustration % 4) * 100) / 3 + '% ' + (Math.floor(illustration / 4) * 100) / 3 + '%';
-    host.title = 'Демо · иллюстрация к тестовым метаданным';
-    const tile = make('div', '', 'tile');
-    tile.append(art);
-    host.append(tile);
-  } else if (source) {
-    host.title = 'Открыть снимок целиком';
+  if (source) {
+    host.title = caption ? 'Снимок, автор и лицензия' : 'Открыть снимок целиком';
     const img = make('img');
-    img.alt = 'Снимок';
+    img.alt = caption ?? 'Снимок';
     img.onerror = () => {
       if (host.contains(img)) host.replaceChildren(make('span', 'Превью недоступно'));
     };

@@ -57,9 +57,16 @@
           <section id="photo" class="panel">
             <h2 id="frame">Кадр</h2>
             <button id="picture" class="sunken" aria-label="Увеличить снимок"></button>
+            <button id="byline" class="plain" hidden>
+              <span class="cut"></span>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.5" />
+                <path d="M8 7.5v4M8 4.5v.5" />
+              </svg>
+            </button>
           </section>
           <section id="stats" class="panel">
-            <h2>Снимок</h2>
+            <h2 id="spec-title">Снимок</h2>
             <dl id="spec"></dl>
           </section>
           <section id="inspector" class="panel" aria-label="Источники фотокредита">

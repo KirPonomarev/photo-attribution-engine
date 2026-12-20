@@ -2,6 +2,7 @@ import { clean, type Field } from '../model.js';
 import { byId, make, button, modal, close, flash } from './dom.js';
 import {
   type Frame,
+  type Photo,
   type Status,
   finalCredit,
   status,
@@ -12,10 +13,7 @@ import {
 } from './session.js';
 import rules from '../../rules/editorial.json';
 export function list(queue: Frame[], index: number, go: (n: number) => void, filter?: Status) {
-  const sheet = modal(
-    (filter ? labels[filter] : 'Файлы') + (queue[0].illustration !== undefined ? ' · Демо' : ''),
-    'list',
-  );
+  const sheet = modal((filter ? labels[filter] : 'Файлы') + (queue[0].photo ? ' · Демо' : ''), 'list');
   for (const [i, item] of queue.entries()) {
     const state = status(item);
     if (filter && state !== filter) continue;
@@ -50,6 +48,40 @@ export async function clipboard(value: string, notice = 'Фотокредит с
     box.append(make('p', 'Буфер обмена недоступен. Скопируйте выделенный текст.'), field);
     field.select();
   }
+}
+export function photoInfo(photo: Photo, native: boolean) {
+  const info = make('div', '', 'photo-info');
+  const links = make('div', '', 'photo-links');
+  const reference = (label: string, url: string) => {
+    // The desktop app denies all navigation. Its source URLs can be copied offline.
+    if (native) return make('span', label);
+    const a = make('a', label);
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    return a;
+  };
+  const copy = button('Копировать источник', () => {
+    const text = [
+      photo.title,
+      photo.credit,
+      'Wikimedia Commons · ' + photo.source,
+      photo.original,
+      photo.license + ' · ' + photo.terms,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    close();
+    void clipboard(text, 'Автор, источник и лицензия скопированы');
+  });
+  links.append(
+    make('strong', photo.credit),
+    reference('Wikimedia Commons', photo.source),
+    reference(photo.license === 'Attribution' ? 'С указанием автора' : photo.license, photo.terms),
+    copy,
+  );
+  info.append(make('p', photo.caption), links);
+  return info;
 }
 function controls(...buttons: HTMLElement[]) {
   const row = make('div', '', 'buttons');
@@ -227,7 +259,7 @@ export function help(version: string) {
     ),
     make(
       'p',
-      'В демо 14 тестовых файлов. Фотографии созданы для иллюстрации и не связаны с указанными авторами и агентствами.',
+      'В демо 14 фотографий с Wikimedia Commons. Под снимком указан его автор. Нажмите на фото, чтобы открыть источник и лицензию. Поля файла и фотокредит внизу — учебные примеры.',
       'warn',
     ),
     make('p', '← →  Кадры     ·     Ctrl / ⌘ + O  Открыть     ·     Esc  Закрыть', 'secondary'),
