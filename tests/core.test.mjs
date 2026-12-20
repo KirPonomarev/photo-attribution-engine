@@ -176,3 +176,26 @@ test('browser SDK in single-thread mode reads File objects', async () => {
   });
   assert.equal(rows[0].credit, 'Фото: Mila Rowe / Reuters');
 });
+test('a cancelled batch cannot proceed to the next file or publish a partial result', async () => {
+  const controller = new AbortController();
+  const reads = [];
+  await assert.rejects(
+    batch(
+      ['a', 'b'].map((name) => ({
+        name,
+        read: async () => {
+          reads.push(name);
+          controller.abort();
+          return read('02-newsroom.jpg');
+        },
+      })),
+      { signal: controller.signal, jobs: 1 },
+    ),
+    { name: 'AbortError' },
+  );
+  assert.deepEqual(reads, ['a']);
+  await assert.rejects(
+    analyzeFiles([new File([], 'unused')], { signal: controller.signal, workerUrl: false }),
+    { name: 'AbortError' },
+  );
+});

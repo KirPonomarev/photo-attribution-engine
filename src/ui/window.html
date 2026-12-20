@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; font-src data:; img-src blob: data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Photo Attribution Engine</title>
+    <style>
+      /* THEME */
+    </style>
+  </head>
+  <body>
+    <div id="shell">
+      <main id="app">
+        <header id="title">
+          <button id="system" data-menu="system" title="Окно" aria-label="Меню окна"><i></i></button>
+          <span>Photo Attribution Engine&nbsp; <span id="version"></span></span>
+          <button id="min" title="Свернуть" aria-label="Свернуть"><i></i></button>
+          <button id="max" title="Развернуть" aria-label="Развернуть"><i></i></button>
+        </header>
+        <nav id="menus" aria-label="Меню">
+          <button data-menu="file"><u>Ф</u>айл</button>
+          <button data-menu="edit"><u>П</u>равка</button>
+          <button data-menu="view"><u>В</u>ид</button>
+          <button data-menu="data"><u>Д</u>анные</button>
+          <button data-menu="help"><u>С</u>правка</button>
+        </nav>
+        <div id="tools">
+          <button id="filename" class="sunken" title="Список файлов">
+            <svg class="paper" viewBox="0 0 18 20" aria-hidden="true">
+              <path d="M2 1H12L17 6V19H2Z" fill="#eacb91" />
+              <path d="M12 1V7H17M5 10H14M5 13H12M5 16H10" />
+            </svg>
+            <span id="name">Чтение…</span>
+          </button>
+          <div id="pager">
+            <button
+              class="silver"
+              id="prev"
+              title="Предыдущий кадр  ←"
+              aria-label="Предыдущий кадр"
+            ></button>
+            <output id="count"></output>
+            <button
+              class="silver"
+              id="next"
+              title="Следующий кадр  →"
+              aria-label="Следующий кадр"
+            ></button>
+          </div>
+          <button id="open" class="silver">
+            <svg viewBox="0 0 22 17" aria-hidden="true">
+              <path fill="#efd29e" d="M1 2H8L11 5H21V16H1Z" />
+              <path stroke="#ffe8b7" d="M2 6H20" /></svg
+            >Открыть…
+          </button>
+        </div>
+        <div id="work">
+          <section id="photo" class="panel">
+            <h2 id="frame">Кадр</h2>
+            <button id="picture" class="sunken" aria-label="Увеличить снимок"></button>
+          </section>
+          <section id="stats" class="panel">
+            <h2>Снимок</h2>
+            <dl id="spec"></dl>
+          </section>
+          <section id="inspector" class="panel" aria-label="Источники фотокредита">
+            <div id="tabs" role="tablist" aria-label="Метаданные">
+              <button role="tab" data-tab="XMP">XMP</button>
+              <button role="tab" data-tab="IPTC">IPTC</button>
+              <button role="tab" data-tab="EXIF">EXIF</button>
+            </div>
+            <div id="tree" role="tabpanel" class="sunken"></div>
+            <div id="logwrap">
+              <div id="log" class="sunken" aria-label="Журнал обработки" tabindex="0"></div>
+            </div>
+          </section>
+        </div>
+        <div id="result">
+          <fieldset>
+            <legend id="legend">Фотокредит</legend>
+            <div class="actions">
+              <div class="sunken" id="credit" aria-live="polite"></div>
+              <button id="trace">
+                <svg viewBox="0 0 18 19" aria-hidden="true">
+                  <path d="M4 13L9 9L12 5" />
+                  <path d="M1 13H6V18H1ZM10 1H15V6H10Z" /></svg
+                ><span>Трассировка</span>
+              </button>
+              <button class="silver" id="copy">
+                <svg viewBox="0 0 21 20" aria-hidden="true">
+                  <path fill="#c6c5bb" d="M2 1H15V14H2Z" />
+                  <path fill="#929793" d="M7 6H20V19H7Z" />
+                  <path d="M8 18V7H19M3 13V2H14" stroke="#f2f1e7" /></svg
+                ><span>Копировать</span>
+              </button>
+            </div>
+          </fieldset>
+        </div>
+        <footer>
+          <button data-filter="ready"><i></i>Готово <span></span></button>
+          <button data-filter="review"><i></i>Проверить <span></span></button>
+          <button data-filter="blocked"><i></i>Без подписи <span></span></button>
+          <button id="rules" title="Правила атрибуции"></button>
+          <b id="grip" aria-hidden="true"></b>
+        </footer>
+        <svg id="wire" aria-hidden="true" hidden>
+          <path class="line" />
+          <path class="ends" />
+        </svg>
+        <div id="popup" hidden></div>
+        <p id="flash" role="status" hidden></p>
+        <div id="drop" hidden>Открыть фотографии</div>
+        <dialog id="dialog" aria-labelledby="heading">
+          <div class="cap">
+            <span id="heading"></span>
+            <button id="dismiss" aria-label="Закрыть" title="Закрыть  Esc">×</button>
+          </div>
+          <div id="content"></div>
+        </dialog>
+        <input type="file" id="files" multiple hidden accept=".jpg,.jpeg,.png,.tif,.tiff,.webp" />
+      </main>
+    </div>
+    <script type="module">
+      /* APP */
+    </script>
+  </body>
+</html>

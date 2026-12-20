@@ -26,13 +26,16 @@ export async function analyzeFiles(files: Iterable<File>, options: BrowserOption
           if (failed.has(i)) return reject(Error('Worker unavailable'));
           const fail = () => {
             clearTimeout(timer);
+            options.signal?.removeEventListener('abort', fail);
             failed.add(i);
             w.terminate();
             reject(Error('Worker unavailable'));
           };
           const timer = setTimeout(fail, 15000);
+          options.signal?.addEventListener('abort', fail, { once: true });
           w.onmessage = (event) => {
             clearTimeout(timer);
+            options.signal?.removeEventListener('abort', fail);
             resolve(event.data);
           };
           w.onerror = fail;

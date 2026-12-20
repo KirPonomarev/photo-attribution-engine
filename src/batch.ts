@@ -6,6 +6,7 @@ export type Input = { name: string; read: () => Promise<Uint8Array>; size?: numb
 export type BatchOptions = {
   engine?: Engine;
   jobs?: number;
+  signal?: AbortSignal;
   process?: (bytes: Uint8Array, lane: number) => Promise<Extraction>;
 };
 export function checkJobs(jobs: number) {
@@ -27,6 +28,7 @@ export async function batch(
   let next = 0;
   async function lane(n: number) {
     while (next < inputs.length) {
+      options.signal?.throwIfAborted();
       const index = next++,
         item = inputs[index];
       let data: Extraction;
@@ -40,6 +42,7 @@ export async function batch(
               'SHA-256',
               bytes as Uint8Array<ArrayBuffer>,
             );
+            options.signal?.throwIfAborted();
             const id = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join(
               '',
             );
@@ -58,6 +61,7 @@ export async function batch(
       } catch {
         data = { fields: [], error: 'unreadable' };
       }
+      options.signal?.throwIfAborted();
       result[index] = { ...policy.decide(data, item.name), duplicateOf: null };
     }
   }

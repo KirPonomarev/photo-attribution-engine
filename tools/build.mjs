@@ -44,4 +44,6 @@ for (const name of ['exifreader', '@xmldom/xmldom']) {
     '.tgz\n\n';
   notices += (await readFile(root + 'LICENSE', 'utf8')) + '\n\n';
 }
+notices += '\n## JetBrains Mono\n\n' + (await readFile('assets/JetBrains-Mono-OFL.txt', 'utf8'));
 await writeFile('THIRD_PARTY_NOTICES.md', notices);
+await import('./interface.mjs');

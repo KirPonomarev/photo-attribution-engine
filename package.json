@@ -1,7 +1,7 @@
 {
   "name": "photo-attribution-engine",
-  "version": "0.1.0",
-  "description": "Offline editorial photo credit engine and batch CLI",
+  "version": "0.2.0",
+  "description": "Offline photo attribution utility, editorial rules and batch CLI",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -28,7 +28,8 @@
     "rules",
     "examples",
     "THIRD_PARTY_NOTICES.md",
-    "docs/API.md"
+    "docs/API.md",
+    "docs/APP.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && node tools/build.mjs",
@@ -37,9 +38,11 @@
     "bench": "node tools/bench.mjs",
     "evaluate": "node tools/evaluate.mjs",
     "check": "npm test && npm run evaluate && npm run bench",
-    "format": "prettier --write src tests tools",
+    "format": "prettier --write src tests tools desktop/*.mjs desktop/*.cjs",
     "test:browser": "node tools/check-browser.mjs",
-    "format:check": "prettier --check src tests tools"
+    "format:check": "prettier --check src tests tools desktop/*.mjs desktop/*.cjs",
+    "test:ui": "node desktop/check.mjs chromium && node desktop/check.mjs webkit",
+    "build:desktop": "npm run build && node desktop/build.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
