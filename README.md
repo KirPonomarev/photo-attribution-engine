@@ -1,22 +1,39 @@
 # Photo Attribution Engine
 
-**Автоматизация фотокредитов для редакции** · 0.2.1 · Правила 1.0.0
+**[Открыть демо](https://kirponomarev.github.io/photo-attribution-engine/)** · [Скачать приложение](https://github.com/KirPonomarev/photo-attribution-engine/releases/latest) · [Разбор проекта](https://kirponomarev.github.io/photo-attribution-engine/case/) · [English](docs/README.en.md)
 
-В одном снимке IPTC называет автором Анну Соколову, XMP — Илью Орлова. Оба поля указывают Reuters. Если взять первое имя, в публикацию может попасть неверная подпись.
+[![Проверка ядра и интерфейсов](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/check.yml) [![Проверка опубликованных файлов](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/release.yml/badge.svg)](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/release.yml) · Версия 0.2.1 · Правила 1.0.0
 
-Утилита сопоставляет автора, агентство и строку кредита. При расхождении она показывает обе записи и оставляет решение редактору. Когда данные согласованы, готовую подпись можно скопировать в CMS. Снимки обрабатываются на устройстве, оригиналы остаются без изменений.
+**Photo Attribution Engine собирает фотокредиты по метаданным снимка и показывает, откуда взялись имя автора и агентство.**
+
+В седьмом примере IPTC и XMP указывают одно агентство, Reuters, и двух разных фотографов. В IPTC записана Анна Соколова, в XMP — Илья Орлов. Если выбрать первое имя автоматически, в публикацию может попасть неверная подпись.
+
+Утилита показывает обе записи и оставляет выбор редактору. До подтверждения этот снимок пропускается при массовом копировании. В API поле `credit` остается пустым.
 
 ![Трассировка кадра 07. Два имени, одна редакционная проверка, поле credit пустое](docs/images/trace.png)
 
 ## Попробовать за минуту
 
-В готовом комплекте откройте **Photo-Attribution-Engine.html** в браузере или распакуйте приложение для macOS на Apple Silicon либо Windows x64. Для демо не нужны учетная запись и сервер. [Запуск и работа со своими фото](docs/APP.md).
+Откройте [демо в браузере](https://kirponomarev.github.io/photo-attribution-engine/). Снимки обрабатываются на устройстве. После загрузки страницы для анализа не требуется интернет. Оригиналы остаются без изменений.
 
 1. **Кадр 02** открывается первым. Наведите указатель на `Mila Rowe` и `Reuters`. Подсветка связывает каждую часть подписи с полем XMP.
 2. **Кадр 07** выберите по имени файла или через фильтр «Проверить». Откройте «Трассировка» → «Проверить…». Пока вы не подтвердите имя, массовое копирование пропустит этот кадр.
 3. **Свой файл** перетащите в окно. Подойдут JPEG, TIFF, PNG и WebP до 64 МиБ на снимок. В выгрузке из мессенджера нужные поля могут отсутствовать.
 
 ![Просмотр снимка и полей XMP рядом с журналом обработки](docs/images/inspector.png)
+
+## Скачать 0.2.1
+
+| Вариант | Как запустить |
+|---|---|
+| [Автономный HTML](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/Photo-Attribution-Engine.html) | Сохраните один файл и откройте его в браузере |
+| [macOS · Apple Silicon](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/Photo-Attribution-Engine-macOS-arm64.zip) | Распакуйте ZIP и откройте `Photo Attribution Engine.app` |
+| [Windows · x64](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/Photo-Attribution-Engine-Windows-x64.zip) | Распакуйте папку целиком и запустите `Photo Attribution Engine.exe` |
+| [SDK и CLI](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/photo-attribution-engine-0.2.1.tgz) | Локальный npm-пакет для Node.js 22+ · [Инструкция](docs/API.md) |
+
+На Mac используется локальная подпись без нотариального заверения Apple. Сборка для Windows без подписи издателя. Если запуск ограничен, используйте HTML.
+
+[Скачать документацию и демо одним архивом](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/Photo-Attribution-Engine-docs.zip) · [Контрольные суммы](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/SHA256SUMS.txt) · [Все версии](https://github.com/KirPonomarev/photo-attribution-engine/releases) · [Руководство](docs/APP.md)
 
 ## Из исходников
 
@@ -61,4 +78,4 @@ npm run format:check
 - [Демонстрационные файлы](docs/DEMO.md) — что искать в каждом примере и откуда взялись изображения.
 - [Сборка и выпуск](docs/RELEASE.md) · [История версий](CHANGELOG.md) · [Сторонние компоненты](THIRD_PARTY_NOTICES.md).
 
-Автор — Кирилл Пономарев. Это самостоятельная утилита. В комплект не входят браузерное расширение редакции, доступ к рабочей CMS и отправка материалов на публикацию. Пакет предназначен для локальной установки из архива.
+Автор — [Кирилл Пономарев](https://kirillponomarev.ru/). Это самостоятельная утилита. В комплект не входят браузерное расширение редакции, доступ к рабочей CMS и отправка материалов на публикацию. Пакет предназначен для локальной установки из архива.

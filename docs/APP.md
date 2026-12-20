@@ -1,5 +1,7 @@
 # Photo Attribution Engine · 0.2.1
 
+[Открыть в браузере](https://kirponomarev.github.io/photo-attribution-engine/) · [Скачать сборки](https://github.com/KirPonomarev/photo-attribution-engine/releases/latest) · [Посмотреть разбор](https://kirponomarev.github.io/photo-attribution-engine/case/)
+
 ## Открыть утилиту
 
 - **Браузер.** Откройте файл `Photo-Attribution-Engine.html` в отдельной вкладке современного браузера. Все необходимое встроено в файл.

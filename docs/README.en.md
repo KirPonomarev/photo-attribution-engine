@@ -1,0 +1,38 @@
+# Photo Attribution Engine
+
+**[Try the demo](https://kirponomarev.github.io/photo-attribution-engine/)** · [Download for macOS, Windows or a browser](https://github.com/KirPonomarev/photo-attribution-engine/releases/latest) · [Русский](../README.md)
+
+An offline desktop and browser tool for editorial photo credits. It reads IPTC IIM, XMP and EXIF, compares the creator and supplier fields, and shows the evidence behind each decision. The interface is in Russian. The SDK and CLI return structured results with stable field names and reason codes.
+
+## The interesting case
+
+Choose `07-conflict.jpg` in the file list and select **Трассировка** (Trace). Both credit fields name Reuters, but IPTC and XMP name different photographers. Picking the first would produce a plausible, potentially wrong attribution. The engine returns `review`, sets `credit` to `null` and preserves both records. Bulk copy skips the photo until an editor confirms a choice.
+
+![Two conflicting creator fields and the resulting review decision](images/trace.png)
+
+## Getting started
+
+- **Browser** — open the demo above, or download the [single HTML file](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/Photo-Attribution-Engine.html) for offline use. Drop a JPEG, TIFF, PNG or WebP file up to 64 MiB. Photos are processed locally. The tool does not write to the original files or publish to a CMS.
+- **macOS on Apple Silicon** — unzip the [application](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/Photo-Attribution-Engine-macOS-arm64.zip). The build uses an ad hoc signature and has not been notarized by Apple.
+- **Windows x64** — extract the entire [ZIP](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/Photo-Attribution-Engine-Windows-x64.zip) before running the executable. This build has no publisher signature.
+- **Developers** — use Node.js 22+ for the core, or Node.js 24 to build the desktop app. From a source checkout run
+
+```sh
+npm ci --ignore-scripts
+npm run build
+node dist/photo-credit.cjs --json examples/07-conflict.jpg
+npm run check
+```
+
+## Design
+
+1. Read the file signature and extract relevant metadata. Preserve field paths, values and available encoding information.
+2. Apply a versioned [editorial policy](../rules/editorial.json). Creator, required credit, source and copyright holder can refer to different parties. The five provider profiles are examples and must be checked against each outlet's agreements.
+3. Return `ready`, `review` or `blocked`. Only `ready` supplies a machine-usable `credit`. Use `suggestion` solely as a draft for human review.
+4. Batch processing is bounded. Byte-identical files share extraction within a batch. The policy runs separately per filename. Web Workers, Node.js workers, the CLI and the loopback HTTP service use the same decision logic.
+
+## Evidence
+
+[14 synthetic examples](../tests/corpus.json) yield 8 ready, 4 requiring review and 2 blocked. All expected decisions matched. An [independent IPTC reference file](../reports/iptc-2024.1.json) checks agreement across three creator fields. [Benchmarks](../reports/benchmark.json) measure in-memory parsing and decision time only. Production accuracy and time saved by editors still require a field study.
+
+[CI results](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/check.yml) · [Release history](https://github.com/KirPonomarev/photo-attribution-engine/releases) · [Third-party notices](../THIRD_PARTY_NOTICES.md) · [Kirill Ponomarev](https://kirillponomarev.ru/)
