@@ -14,7 +14,7 @@ app="$dir/$name.app"
 codesign --verify --deep --strict "$app"
 test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$version"
 test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = ru.kirillponomarev.photoattribution
-lipo -verify_arch arm64 "$app/Contents/MacOS/$name"
+lipo "$app/Contents/MacOS/$name" -verify_arch arm64
 # Carry Electron and Chromium notices along when users copy just the .app.
 mkdir "$app/Contents/Resources/Licenses"
 cp "$dir/LICENSE" "$dir/LICENSE-PAE.txt" "$dir/LICENSES.chromium.html" "$app/Contents/Resources/Licenses/"
