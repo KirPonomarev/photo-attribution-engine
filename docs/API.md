@@ -1,0 +1,72 @@
+# Контракт Photo Attribution Engine 0.1
+
+## Командная строка
+
+В примерах `photo-credit` — команда установленного пакета. В переносимой версии используйте `./photo-credit` на Mac или `.\photo-credit.cmd` на Windows.
+
+```sh
+photo-credit --demo
+photo-credit --explain ./photos
+photo-credit --json ./photos/a.jpg ./photos/b.tiff
+photo-credit --jobs 3 --rules rules/editorial.json ./photos
+```
+
+При указании папки берутся подходящие файлы верхнего уровня по алфавиту. Скрытые файлы, ссылки внутри папок и вложенные каталоги пропускаются. Для конкретного файла определяющей служит сигнатура. Число обработчиков задается от 1 до 8, по умолчанию 2. Загрузка файлов ограничена 64 МиБ на снимок.
+
+Код выхода 0 означает завершенную обработку, включая штатные решения `review` и `blocked`. Код 1 означает ошибку чтения или разбора хотя бы одного файла. Остальные результаты остаются в отчете. Код 2 означает ошибку запуска или конфигурации.
+
+## Результат
+
+В режиме `--json` возвращаются `version`, `ruleVersion`, `summary` и `rows`. В HTTP API и в методе `analyze` возвращается одна запись.
+
+| Поле | Смысл |
+|---|---|
+| status | `ready` — подпись сформирована, `review` — нужна проверка, `blocked` — автоматическая подпись невозможна |
+| credit | Единственная строка, которую адаптер может подставить автоматически. Для review и blocked всегда null |
+| suggestion | Предложенная строка, в том числе черновик для ручной проверки. Не копировать в CMS автоматически |
+| author, agency | Кандидаты, когда их удалось выделить однозначно |
+| reasons | Машиночитаемые причины. Словарь `messages` содержит русские пояснения |
+| trace | Версия, правило, источники имени и агентства, значения выбранных полей |
+| duplicateOf | Индекс первого побайтового совпадения с нуля в пакетном результате либо null |
+
+Отчет может содержать имена, названия файлов и фрагменты описаний. Не прикладывайте отчеты с внутренними данными к публичным задачам.
+
+## TypeScript / JavaScript
+
+```ts
+import { analyze, createEngine, fromTags, messages } from 'photo-attribution-engine';
+import { readFile } from 'node:fs/promises';
+
+const file = await readFile('sample.jpg');
+const result = analyze(file, 'sample.jpg');
+if (result.credit) console.log(result.credit);
+else console.log(result.reasons.map(reason => messages[reason]));
+
+const rules = JSON.parse(await readFile('rules/editorial.json', 'utf8'));
+const local = createEngine(rules);
+const replay = local.analyze(file, 'sample.jpg');
+const demo = fromTags({ iptc: { 'By-line': 'Mila Rowe', Credit: 'Reuters' } });
+```
+
+## Браузер и будущая оболочка
+
+Положите `dist/browser.mjs` и `dist/worker.mjs` рядом. Для веб-приложения подойдет HTTPS или локальный сервер. При использовании сборщика или в расширении явно передайте URL локального файла обработчика.
+
+```js
+import { analyzeFiles } from './browser.mjs';
+const results = await analyzeFiles(files, { jobs: 2 });
+const approved = results.filter(row => row.status === 'ready');
+```
+
+`files` — выбранные пользователем объекты File. Опция `workerUrl: false` отключает Web Workers. Модуль сам не подписывается на события страницы. Он не меняет DOM и буфер обмена. При замене снимка повторно обработайте новый файл и привяжите решение к текущей версии вложения. Ручную правку редактора сохраняйте отдельно.
+
+## Локальный API
+
+Запускается только командой `photo-credit --serve 7077`. Завершение через Ctrl+C. Значение 0 выбирает свободный порт.
+
+```sh
+curl http://127.0.0.1:7077/health
+curl --data-binary @sample.jpg -H 'Content-Type: image/jpeg' 'http://127.0.0.1:7077/v1/credit?name=sample.jpg'
+```
+
+Принимает только содержимое файла с типом image/jpeg, image/tiff, image/png, image/webp или application/octet-stream. Параметр name необязателен. Путь к локальному файлу или URL в теле не обрабатывается. При ошибке формата возможны ответы 415 и 422, при превышении лимита 413. Сервер слушает 127.0.0.1, отклоняет запросы с заголовком Origin и не ведет журнал снимков. Для интеграции веб-страницы используйте модуль браузера. Сервер предназначен для локального тестирования без внешней публикации.

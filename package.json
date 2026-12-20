@@ -1,0 +1,56 @@
+{
+  "name": "photo-attribution-engine",
+  "version": "0.1.0",
+  "description": "Offline editorial photo credit engine and batch CLI",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "photo-credit": "./dist/photo-credit.cjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./browser": {
+      "types": "./dist/types/browser.d.ts",
+      "import": "./dist/browser.mjs"
+    },
+    "./worker": "./dist/worker.mjs"
+  },
+  "files": [
+    "dist",
+    "rules",
+    "examples",
+    "THIRD_PARTY_NOTICES.md",
+    "docs/API.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node tools/build.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "demo": "node dist/photo-credit.cjs --demo",
+    "bench": "node tools/bench.mjs",
+    "evaluate": "node tools/evaluate.mjs",
+    "check": "npm test && npm run evaluate && npm run bench",
+    "format": "prettier --write src tests tools",
+    "test:browser": "node tools/check-browser.mjs",
+    "format:check": "prettier --check src tests tools"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@xmldom/xmldom": "0.9.12",
+    "esbuild": "0.28.2",
+    "exifreader": "4.58.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "printWidth": 105
+  }
+}

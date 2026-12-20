@@ -1,0 +1,40 @@
+[
+  { "file": "01-reportage.jpg", "status": "ready", "credit": "Фото: Иван Соколов / Фотохроника ТАСС" },
+  { "file": "02-newsroom.jpg", "status": "ready", "credit": "Фото: Mila Rowe / Reuters" },
+  { "file": "03-archive.jpg", "status": "ready", "credit": "Фото: Анна Орлова / РИА Новости" },
+  { "file": "04-editorial.jpg", "status": "ready", "credit": "Фото: Sam Taylor / Getty Images" },
+  {
+    "file": "05-stock.jpg",
+    "status": "review",
+    "credit": null,
+    "reason": "weak_evidence",
+    "suggestion": "Фото: Nina North / Shutterstock / Fotodom"
+  },
+  { "file": "06-export.jpg", "status": "blocked", "credit": null, "reason": "author_missing" },
+  {
+    "file": "07-conflict.jpg",
+    "status": "review",
+    "credit": null,
+    "reason": "creators_disagree",
+    "suggestion": null
+  },
+  {
+    "file": "08-pool.jpg",
+    "status": "review",
+    "credit": null,
+    "reason": "verify_credit",
+    "suggestion": "Фото: Anna Sokolova / Pool via Getty Images"
+  },
+  {
+    "file": "09-legacy.jpg",
+    "status": "review",
+    "credit": null,
+    "reason": "encoding_check",
+    "suggestion": "Фото: Иван Орлов / ТАСС"
+  },
+  { "file": "10-empty.jpg", "status": "blocked", "credit": null, "reason": "no_metadata" },
+  { "file": "11-stock.jpg", "status": "ready", "credit": "Фото: Nina North / Shutterstock / Fotodom" },
+  { "file": "12-sample.png", "status": "ready", "credit": "Фото: Sasha May / Reuters" },
+  { "file": "13-sample.webp", "status": "ready", "credit": "Фото: Sasha May / Getty Images" },
+  { "file": "14-sample.tiff", "status": "ready", "credit": "Фото: Sasha May / РИА Новости" }
+]

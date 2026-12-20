@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "prefix": "Фото",
+  "agencies": [
+    {"id":"ria","label":"РИА Новости","aliases":["РИА Новости","РИА","RIA Novosti","RIA News"]},
+    {"id":"tass","label":"ТАСС","aliases":["ТАСС","TASS"],"fileHints":["tass","тасс"]},
+    {"id":"tass-archive","label":"Фотохроника ТАСС","aliases":["Фотохроника ТАСС","Фотохроника TASS"],"parent":"tass"},
+    {"id":"reuters","label":"Reuters","aliases":["Reuters"]},
+    {"id":"getty","label":"Getty Images","aliases":["Getty Images","Getty"]},
+    {"id":"shutterstock","label":"Shutterstock / Fotodom","aliases":["Shutterstock","Shutterstock / Fotodom"],"fileHints":["shutterstock"]}
+  ]
+}

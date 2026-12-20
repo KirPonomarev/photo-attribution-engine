@@ -1,0 +1,13 @@
+{
+  "baseline": {
+    "ruleVersion": "1.0.0",
+    "files": 14,
+    "readErrors": 0,
+    "matched": 14,
+    "autoReady": 8,
+    "wrongAuto": 0,
+    "autoPrecision": 1,
+    "autoShare": 0.5714285714285714,
+    "mismatches": []
+  }
+}
