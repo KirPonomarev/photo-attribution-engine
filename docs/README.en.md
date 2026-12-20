@@ -36,3 +36,7 @@ npm run check
 [14 synthetic examples](../tests/corpus.json) yield 8 ready, 4 requiring review and 2 blocked. All expected decisions matched. An [independent IPTC reference file](../reports/iptc-2024.1.json) checks agreement across three creator fields. [Benchmarks](../reports/benchmark.json) measure in-memory parsing and decision time only. Production accuracy and time saved by editors still require a field study.
 
 [CI results](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/check.yml) · [Release history](https://github.com/KirPonomarev/photo-attribution-engine/releases) · [Third-party notices](../THIRD_PARTY_NOTICES.md) · [Kirill Ponomarev](https://kirillponomarev.ru/)
+
+## License
+
+[MIT](../LICENSE) · © 2026 Kirill Ponomarev. Third-party libraries and JetBrains Mono retain [their own licenses](../THIRD_PARTY_NOTICES.md).

@@ -7,6 +7,18 @@ const read = (path) => readFileSync(path, 'utf8');
 const json = (path) => JSON.parse(read(path));
 const { version } = json('package.json');
 
+test('package metadata and offline HTML carry the project and third-party licenses', () => {
+  for (const dir of ['', 'desktop/']) {
+    assert.equal(json(dir + 'package.json').license, 'MIT');
+    assert.equal(json(dir + 'package-lock.json').packages[''].license, 'MIT');
+  }
+  const license = read('LICENSE').trim();
+  assert.ok(license.startsWith('MIT License'));
+  const html = read('dist/Photo-Attribution-Engine.html');
+  assert.ok(html.includes(license));
+  assert.ok(html.includes(read('THIRD_PARTY_NOTICES.md').trim().replaceAll('--', '- -')));
+});
+
 test('local Markdown links and screenshots resolve inside the distribution', () => {
   const docs = [
     'README.md',

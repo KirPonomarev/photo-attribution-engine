@@ -3,7 +3,7 @@
   "version": "0.2.1",
   "description": "Offline photo attribution utility, editorial rules and batch CLI",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -27,6 +27,7 @@
     "dist",
     "rules",
     "examples",
+    "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "docs",
     "reports",

@@ -13,6 +13,7 @@ for (const d of ['runtime', 'dist']) await mkdir(join(root, d));
 for (const file of [
   'dist/photo-credit.cjs',
   'dist/node-worker.cjs',
+  'LICENSE',
   'THIRD_PARTY_NOTICES.md',
   'docs/API.md',
 ])

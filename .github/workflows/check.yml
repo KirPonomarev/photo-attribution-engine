@@ -73,7 +73,7 @@ jobs:
           npm run test:ui
           npm pack --ignore-scripts
           mkdir -p local/release
-          cp dist/Photo-Attribution-Engine.html *.tgz docs/APP.md THIRD_PARTY_NOTICES.md local/release/
+          cp dist/Photo-Attribution-Engine.html *.tgz docs/APP.md LICENSE THIRD_PARTY_NOTICES.md local/release/
       - name: Build and exercise macOS arm64
         if: runner.os == 'macOS'
         run: |

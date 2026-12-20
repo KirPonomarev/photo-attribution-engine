@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 const name = 'Photo Attribution Engine';
 const [platform = process.platform, arch = process.arch] = process.argv.slice(2);
-const { version } = JSON.parse(await readFile('package.json', 'utf8'));
+const { version, license } = JSON.parse(await readFile('package.json', 'utf8'));
 const temp = await mkdtemp(join(tmpdir(), 'pae-desktop-'));
 try {
   await writeFile(
@@ -17,13 +17,14 @@ try {
       description: 'Offline editorial photo attribution',
       main: 'main.cjs',
       version,
+      license,
       private: true,
     }),
   );
   await copyFile('dist/Photo-Attribution-Engine.html', join(temp, 'index.html'));
   for (const file of ['main.cjs', 'preload.cjs'])
     await copyFile(join('desktop', file), join(temp, file));
-  await copyFile('THIRD_PARTY_NOTICES.md', join(temp, 'THIRD_PARTY_NOTICES.md'));
+  for (const file of ['LICENSE', 'THIRD_PARTY_NOTICES.md']) await copyFile(file, join(temp, file));
   const paths = await packager({
     dir: temp,
     name,
@@ -39,6 +40,8 @@ try {
     appVersion: version,
   });
   for (const path of paths) {
+    // Keep Electron's own license intact alongside the application license.
+    await copyFile('LICENSE', join(path, 'LICENSE-PAE.txt'));
     if (platform === 'darwin' && process.platform === 'darwin') {
       const app = join(path, name + '.app');
       execFileSync('codesign', ['--force', '--deep', '--sign', '-', app], { stdio: 'inherit' });
