@@ -1,9 +1,10 @@
 {
-  "from": "0.1.0",
-  "to": "0.2.3",
-  "ruleVersion": "1.0.0",
-  "originalPackageSha256": "ae14796f7a60d7b26f41589d4825f5ad59d6f205c69e38394c46e66c311568ea",
-  "scope": "CLI --json examples, identical files and rules, all row values including trace",
+  "from": "0.2.3",
+  "to": "0.3.0",
+  "previousRuleVersion": "1.0.0",
+  "ruleVersion": "1.1.0",
+  "originalPackageSha256": "751d858add17386d8a1ff9eabd73b604e7f1fea079a4fb32ccbb922a77143417",
+  "scope": "CLI --json examples, all row values including trace except trace.ruleVersion",
   "files": 14,
   "changed": [],
   "summary": {

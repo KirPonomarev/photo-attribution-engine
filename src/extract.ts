@@ -62,13 +62,25 @@ export function fieldsFromTags(tags: unknown): Field[] {
       });
     }
   }
-  add('creator', 'IPTC.By-line', i['By-line'] ?? i.Byline ?? i.Creator);
-  add('creator', 'XMP.dc:creator', x.creator ?? x['dc:creator'] ?? dc.creator);
+  // Keep distinct values even when a reader exposes both qualified and short keys.
+  function variants(role: Role, path: string, ...tags: unknown[]) {
+    const start = out.length;
+    for (const tag of tags) add(role, path, tag);
+    const found = out.splice(start);
+    const seen = new Set<string>();
+    for (const field of found) {
+      if (seen.has(field.value)) continue;
+      seen.add(field.value);
+      out.push(field);
+    }
+  }
+  variants('creator', 'IPTC.By-line', i['By-line'], i.Byline, i.Creator);
+  variants('creator', 'XMP.dc:creator', x.creator, x['dc:creator'], dc.creator);
   add('creator', 'EXIF.Artist', e.Artist);
   add('credit', 'IPTC.Credit', i.Credit);
-  add('credit', 'XMP.photoshop:Credit', x.Credit ?? x['photoshop:Credit'] ?? ps.Credit);
+  variants('credit', 'XMP.photoshop:Credit', x.Credit, x['photoshop:Credit'], ps.Credit);
   add('source', 'IPTC.Source', i.Source);
-  add('source', 'XMP.photoshop:Source', x.Source ?? x['photoshop:Source'] ?? ps.Source);
+  variants('source', 'XMP.photoshop:Source', x.Source, x['photoshop:Source'], ps.Source);
   add('copyright', 'IPTC.Copyright Notice', i['Copyright Notice']);
   add('copyright', 'XMP.dc:rights', x.rights ?? dc.rights);
   add('copyright', 'EXIF.Copyright', e.Copyright);

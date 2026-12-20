@@ -2,6 +2,7 @@ import { engine, sniff } from '../browser.js';
 import { all, byId, make, button, modal, close, flash, preview } from './dom.js';
 import {
   type Frame,
+  type Collection,
   type Status,
   inspect,
   encoding,
@@ -35,16 +36,17 @@ const canPreview = (f: Frame) =>
 function full() {
   const f = item();
   if (!canPreview(f)) return;
+  const origin = f.photo ?? f.gallery;
   const view = modal(
-    f.photo ? f.photo.place + ' · ' + f.photo.date.split('-').reverse().join('.') : f.result.fileName,
-    f.photo ? 'zoom news' : 'zoom',
+    origin ? origin.place + ' · ' + origin.date.split('-').reverse().join('.') : f.result.fileName,
+    origin ? 'zoom news' : 'zoom',
   );
   const photo = make('div', '', 'full-photo');
-  preview(photo, f.photo?.src ?? source, f.photo?.caption);
+  preview(photo, f.photo?.src ?? source, origin?.caption);
   photo.title = 'Закрыть';
   photo.onclick = close;
   view.append(photo);
-  if (f.photo) view.append(photoInfo(f.photo, Boolean(host)));
+  if (origin) view.append(photoInfo(origin, Boolean(host)));
 }
 function size(value: number) {
   if (value < 1024) return value + ' B';
@@ -87,18 +89,19 @@ function go(next: number) {
   current = (next + queue.length) % queue.length;
   const f = item();
   const demo = Boolean(f.photo);
-  app.dataset.mode = demo ? 'demo' : 'local';
+  const origin = f.photo ?? f.gallery;
+  app.dataset.mode = demo ? 'demo' : f.gallery ? 'gallery' : 'local';
   byId('name').textContent = f.result.fileName;
   byId('filename').title = (demo ? 'Демо · ' : '') + f.result.fileName + ' · Список файлов';
   byId('count').textContent = pad(current + 1) + ' / ' + pad(queue.length);
   const frame = byId('frame');
   frame.replaceChildren(make('span', 'Кадр ' + pad(current + 1)));
-  if (f.photo) frame.append(make('span', f.photo.place, 'cut'));
+  if (origin) frame.append(make('span', origin.place, 'cut'));
   byId('spec-title').textContent = demo ? 'Тестовый файл' : 'Снимок';
   const byline = byId('byline');
-  byline.hidden = !f.photo;
-  byline.querySelector('span')!.textContent = f.photo?.credit ?? '';
-  byline.title = f.photo ? f.photo.credit + ' · ' + f.photo.license + ' · Об источнике' : '';
+  byline.hidden = !origin;
+  byline.querySelector('span')!.textContent = origin?.credit ?? '';
+  byline.title = origin ? origin.credit + ' · ' + origin.license + ' · Об источнике' : '';
   byline.setAttribute('aria-label', byline.title);
   for (const id of ['prev', 'next']) byId<HTMLButtonElement>(id).disabled = queue.length === 1;
   const picture = byId<HTMLButtonElement>('picture');
@@ -107,9 +110,9 @@ function go(next: number) {
   source = demo || picture.disabled ? undefined : URL.createObjectURL(f.file);
   picture.setAttribute(
     'aria-label',
-    f.photo ? f.photo.caption + ' Открыть фото и источник' : 'Увеличить снимок',
+    origin ? origin.caption + ' Открыть фото и источник' : 'Увеличить снимок',
   );
-  preview(picture, f.photo?.src ?? source, f.photo?.caption);
+  preview(picture, f.photo?.src ?? source, origin?.caption);
   format = '—';
   stats(f);
   refresh();
@@ -134,7 +137,7 @@ function finish() {
   byId('dismiss').hidden = false;
   if (dialog.classList.contains('busy') && dialog.open) close();
 }
-async function load(input: File[] | 'demo', force = false) {
+async function load(input: Collection, force = false) {
   if (controller || !input.length) return;
   if (!force && queue.some((f) => f.selected)) {
     const box = modal('Сменить подборку?');
@@ -173,7 +176,7 @@ async function load(input: File[] | 'demo', force = false) {
     if (cancel.signal.aborted) return;
     finish();
     queue = frames;
-    go(input === 'demo' ? 1 : 0);
+    go(Array.isArray(input) ? 0 : 1);
   } catch {
     if (!cancel.signal.aborted) {
       finish();
@@ -256,6 +259,7 @@ function menu(trigger: HTMLButtonElement) {
     file: [
       ['Открыть…', open, /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘O' : 'Ctrl+O'],
       ['Список файлов', () => pick()],
+      ['Проверить фото галереи', () => void load('gallery')],
       ['Открыть демо', () => void load('demo')],
     ],
     edit: [

@@ -353,6 +353,60 @@ try {
     await click('#max');
     await p.waitForTimeout(500);
   }
+  if (name !== 'app') await p.setViewportSize({ width: 960, height: 520 });
+  await menu('file', 'Проверить фото галереи');
+  await p.waitForSelector('#app[data-mode=gallery]');
+  await expectFile(photos[1].image);
+  assert.deepEqual(await counts(), ['0', '14', '0']);
+  const beforeReview = await copies();
+  await menu('edit', 'все готовые');
+  assert.deepEqual(await copies(), beforeReview);
+  await click('#copy');
+  await snapshot('catalog-conflict');
+  assert.match(await text('.sourceList'), /Wikimedia Commons/);
+  assert.match(await text('.sourceList'), /Pedro Piegas/);
+  assert.equal(await p.locator('#editCredit').inputValue(), '');
+  assert.equal(await p.locator('input[type=radio]:checked').count(), 0);
+  assert(await p.locator('.edit .buttons button:last-child').isDisabled());
+  await p.locator('input[type=radio]').first().check();
+  assert.equal(await p.locator('#editCredit').inputValue(), 'Фото: ' + photos[1].credit);
+  await click('.edit .buttons button:last-child');
+  await expectCredits('Фото: ' + photos[1].credit);
+  await menu('edit', 'все готовые');
+  assert.equal((await copies()).at(-1), photos[1].image + ' — Фото: ' + photos[1].credit);
+  await menu('edit', 'Изменить');
+  await click('.edit .buttons button:first-child');
+  await click('#next');
+  await expectFile(photos[2].image);
+  assert.match(await text('#legend'), /Черновик · Commons/);
+  await expectCredits('Фото: ' + photos[2].credit);
+  await click('#copy');
+  assert.match(await text('#dialog'), /В файле нет полей авторства/);
+  await click('#dismiss');
+  await p.locator('#files').setInputFiles([
+    {
+      name: 'my-photo.jpg',
+      mimeType: 'image/jpeg',
+      buffer: await readFile('assets/photos/' + photos[7].image),
+    },
+    { name: 'empty.jpg', mimeType: 'image/jpeg', buffer: await readFile('examples/10-empty.jpg') },
+  ]);
+  await expectFile('my-photo.jpg');
+  assert.equal(await text('#legend'), 'Черновик');
+  await snapshot('creator-draft');
+  await click('#copy');
+  assert.equal(await p.locator('#editCredit').inputValue(), 'Фото: NASA/Keegan Barber');
+  await p.locator('#editCredit').fill('Фото: Keegan Barber / NASA');
+  await click('.edit .buttons button:last-child');
+  await expectCredits('Фото: Keegan Barber / NASA');
+  await click('#next');
+  await expectFile('empty.jpg');
+  await click('#copy');
+  assert.match(await text('#dialog'), /Откройте оригинал/);
+  assert.equal(await p.locator('#editCredit').inputValue(), '');
+  assert.equal(await p.locator('.sourceList').count(), 0);
+  await click('#dismiss');
+  console.log(name, 'catalog conflict, draft, manual correction and batch copy OK');
   assert.deepEqual(errors, []);
   assert.deepEqual(network, []);
   console.log(name, 'file picker, original preview, broken file isolation, viewport checks, no HTTP OK');

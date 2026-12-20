@@ -2,7 +2,7 @@
 
 **[Открыть демо](https://kirponomarev.github.io/photo-attribution-engine/)** · [Скачать приложение](https://github.com/KirPonomarev/photo-attribution-engine/releases/latest) · [Разбор проекта](https://kirponomarev.github.io/photo-attribution-engine/case/) · [English](docs/README.en.md)
 
-[![Проверка ядра и интерфейсов](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/check.yml) [![Проверка опубликованных файлов](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/release.yml/badge.svg)](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/release.yml) · Версия 0.2.3 · Правила 1.0.0
+[![Проверка ядра и интерфейсов](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/check.yml) [![Проверка опубликованных файлов](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/release.yml/badge.svg)](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/release.yml) · Версия 0.3.0 · Правила 1.1.0
 
 **Photo Attribution Engine собирает фотокредиты по метаданным снимка и показывает, откуда взялись имя автора и агентство.**
 
@@ -28,18 +28,26 @@
 
 *Эвакуация жителей Порту-Алегри, 4 мая 2024 года. [Julio Ferreira / PMPA](https://commons.wikimedia.org/wiki/File:IBPA_133950_-_Guarda_Municipal_efetua_resgate_de_moradores_no_centro_-_2024-05-04_-_Julio_Ferreira-PMPA.jpeg).*
 
-## Скачать 0.2.3
+## Проверить реальные метаданные
+
+Выберите **Файл → Проверить фото галереи**. На кадре 02 в EXIF стоит Pedro Piegas / PMPA, а в [карточке муниципалитета](https://bancodeimagens.portoalegre.rs.gov.br/imagem/133950) — Julio Ferreira / PMPA. «Проверить…» показывает оба варианта. Выберите источник или введите свою строку. До подтверждения подпись нельзя скопировать через меню.
+
+![Выбор между EXIF и локальной записью Wikimedia Commons](docs/images/catalog.png)
+
+Для своих снимков достаточно имени автора в IPTC, XMP или EXIF. Если агентство неизвестно, утилита предлагает черновик. При отсутствии данных можно открыть оригинал или ввести подпись вручную. Сверка с Wikimedia Commons работает офлайн для точных копий 14 снимков из галереи. Поиска по изображению в интернете нет.
+
+## Скачать 0.3.0
 
 | Вариант | Как запустить |
 |---|---|
-| [Автономный HTML](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/Photo-Attribution-Engine.html) | Сохраните один файл и откройте его в браузере |
-| [macOS · Apple Silicon](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/Photo-Attribution-Engine-macOS-arm64.zip) | Распакуйте ZIP и откройте `Photo Attribution Engine.app` |
-| [Windows · x64](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/Photo-Attribution-Engine-Windows-x64.zip) | Распакуйте папку целиком и запустите `Photo Attribution Engine.exe` |
-| [SDK и CLI](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/photo-attribution-engine-0.2.3.tgz) | Локальный npm-пакет для Node.js 22+ · [Инструкция](docs/API.md) |
+| [Автономный HTML](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine.html) | Сохраните один файл и откройте его в браузере |
+| [macOS · Apple Silicon](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-macOS-arm64.zip) | Распакуйте ZIP и откройте `Photo Attribution Engine.app` |
+| [Windows · x64](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-Windows-x64.zip) | Распакуйте папку целиком и запустите `Photo Attribution Engine.exe` |
+| [SDK и CLI](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/photo-attribution-engine-0.3.0.tgz) | Локальный npm-пакет для Node.js 22+ · [Инструкция](docs/API.md) |
 
 На Mac используется локальная подпись без нотариального заверения Apple. Сборка для Windows без подписи издателя. Если запуск ограничен, используйте HTML.
 
-[Скачать документацию и демо одним архивом](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/Photo-Attribution-Engine-docs.zip) · [Контрольные суммы](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/SHA256SUMS.txt) · [Все версии](https://github.com/KirPonomarev/photo-attribution-engine/releases) · [Руководство](docs/APP.md)
+[Скачать документацию и демо одним архивом](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-docs.zip) · [Контрольные суммы](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/SHA256SUMS.txt) · [Все версии](https://github.com/KirPonomarev/photo-attribution-engine/releases) · [Руководство](docs/APP.md)
 
 ## Из исходников
 
@@ -78,7 +86,7 @@ npm run format:check
 
 ## Инженерная документация
 
-- [Архитектура и четыре проектных решения](docs/ARCHITECTURE.md) — извлечение данных, выбор подписи, очередь и адаптеры.
+- [Архитектура и пять проектных решений](docs/ARCHITECTURE.md) — извлечение данных, выбор подписи, очередь, адаптеры и сверка с каталогом.
 - [CLI, TypeScript SDK, Web Workers и локальный HTTP API](docs/API.md) — команды, формат ответа и интеграция.
 - [Контроль качества](docs/QUALITY.md) — точность по полям, сравнение правил, медиана и P95.
 - [Демонстрационные файлы](docs/DEMO.md) — что искать в каждом примере и откуда взялись изображения.

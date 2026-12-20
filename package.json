@@ -1,6 +1,6 @@
 {
   "name": "photo-attribution-engine",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "Offline photo attribution utility, editorial rules and batch CLI",
   "private": true,
   "license": "MIT",

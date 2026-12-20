@@ -1,11 +1,11 @@
-# Photo Attribution Engine 0.2.3 · интерфейсы разработчика
+# Photo Attribution Engine 0.3.0 · интерфейсы разработчика
 
 ## Установка
 
-В отдельной папке рядом с `photo-attribution-engine-0.2.3.tgz` выполните
+В отдельной папке рядом с `photo-attribution-engine-0.3.0.tgz` выполните
 
 ```sh
-npm install --offline --ignore-scripts --no-audit --no-fund ./photo-attribution-engine-0.2.3.tgz
+npm install --offline --ignore-scripts --no-audit --no-fund ./photo-attribution-engine-0.3.0.tgz
 npx --offline photo-credit --demo --json
 ```
 
@@ -53,7 +53,7 @@ photo-credit --jobs 3 --rules rules/editorial.json ./photos
   "agency": "Reuters",
   "reasons": ["creators_disagree"],
   "trace": {
-    "ruleVersion": "1.0.0",
+    "ruleVersion": "1.1.0",
     "rule": "reuters.format",
     "authorFrom": ["IPTC.By-line", "XMP.dc:creator"],
     "agencyFrom": ["IPTC.Credit", "XMP.photoshop:Credit"]
@@ -81,6 +81,17 @@ const local = createEngine(rules);
 const replay = local.analyze(file, '02-newsroom.jpg');
 const demo = fromTags({ iptc: { 'By-line': 'Mila Rowe', Credit: 'Reuters' } });
 ```
+
+## Черновики и внешний каталог
+
+Одиночное имя в `IPTC.By-line`, `XMP.dc:creator` или `EXIF.Artist` дает `review`, `agency: null`, `credit: null` и черновик `suggestion`. При расхождении авторов, источников одной роли или строк кредита черновик остается пустым.
+
+Методы `batch` и `analyzeFiles` принимают необязательный параметр `references: ReadonlyMap<string, Reference>`. Ключ — SHA-256 всех байтов в нижнем регистре hex, значение — `{ label: string, credit: string }` без префикса «Фото». Утилита использует уже рассчитанный хеш. При прямом вызове `engine.decide(extraction, name, reference)` за привязку записи к файлу отвечает вызывающий код.
+
+- `trace.reference` содержит запись каталога отдельно от полей файла в `trace.fields`.
+- `reference_only` означает, что поля атрибуции отсутствуют. Черновик из каталога требует подтверждения.
+- `reference_disagrees` означает, что подписи расходятся. Обе строки `credit` и `suggestion` остаются пустыми. Кандидаты видны в трассировке.
+- В интерфейсе подключен локальный каталог для 14 фотографий галереи. CLI и HTTP работают только с полями файла.
 
 ## Браузер и приложение
 

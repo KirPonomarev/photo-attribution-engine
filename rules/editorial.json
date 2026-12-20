@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "prefix": "Фото",
   "agencies": [
     {"id":"ria","label":"РИА Новости","aliases":["РИА Новости","РИА","RIA Novosti","RIA News"]},

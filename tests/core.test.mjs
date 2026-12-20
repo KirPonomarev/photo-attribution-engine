@@ -140,8 +140,11 @@ test('batch hashes once per input, extracts once per byte sequence and repeats p
     },
   });
   assert.equal(count, 1);
-  assert.equal(result[0].status, 'blocked');
+  assert.equal(result[0].status, 'review');
+  assert.equal(result[0].suggestion, 'Фото: Maria');
+  assert.equal(result[0].credit, null);
   assert.equal(result[1].status, 'review');
+  assert.equal(result[1].suggestion, 'Фото: Maria / ТАСС');
   assert.equal(result[1].duplicateOf, 0);
   assert.equal(result[0].duplicateOf, null);
   assert.equal(result[0].trace.fields.length, 1);

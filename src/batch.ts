@@ -1,12 +1,14 @@
 import { engine, type Engine } from './engine.js';
 import { extract as extractInThread } from './extract.js';
-import { MAX_BYTES, type BatchRecord, type Extraction } from './model.js';
+import { MAX_BYTES, type BatchRecord, type Extraction, type Reference } from './model.js';
 
 export type Input = { name: string; read: () => Promise<Uint8Array>; size?: number };
 export type BatchOptions = {
   engine?: Engine;
   jobs?: number;
   signal?: AbortSignal;
+  /** Optional offline credits keyed by the SHA-256 of the entire original file. */
+  references?: ReadonlyMap<string, Reference>;
   process?: (bytes: Uint8Array, lane: number) => Promise<Extraction>;
 };
 export function checkJobs(jobs: number) {
@@ -62,7 +64,8 @@ export async function batch(
         data = { fields: [], error: 'unreadable' };
       }
       options.signal?.throwIfAborted();
-      result[index] = { ...policy.decide(data, item.name), duplicateOf: null };
+      const reference = ids[index] ? options.references?.get(ids[index]) : undefined;
+      result[index] = { ...policy.decide(data, item.name, reference), duplicateOf: null };
     }
   }
   await Promise.all(Array.from({ length: Math.min(inputs.length, jobs) }, (_, i) => lane(i)));

@@ -9,16 +9,18 @@ export type Agency = {
 };
 export type Policy = { version: string; prefix: string; agencies: Agency[] };
 export const messages = {
-  no_metadata: 'Нет метаданных для атрибуции',
-  author_missing: 'Нет имени автора',
-  agency_missing: 'Нет данных об агентстве',
-  unknown_credit: 'Для этой строки кредита нет подходящего правила',
-  creators_disagree: 'Указано несколько имен. Сверьте авторство',
-  credits_disagree: 'Поля фотокредита расходятся',
-  sources_disagree: 'Для одной роли указаны разные источники',
+  no_metadata: 'В файле нет полей авторства',
+  author_missing: 'В файле нет имени автора',
+  agency_missing: 'Агентство не указано или не распознано',
+  unknown_credit: 'Для этого фотокредита нет правила. Сверьте исходную строку',
+  creators_disagree: 'Имена авторов расходятся',
+  credits_disagree: 'В файле разные строки фотокредита',
+  sources_disagree: 'В файле указаны разные источники',
+  reference_disagrees: 'Подписи в файле и каталоге расходятся',
+  reference_only: 'Подпись взята из каталога по точному совпадению файла',
   weak_evidence: 'Подсказка из описания, копирайта или имени файла требует проверки',
   encoding_check: 'Проверьте восстановленную кодировку',
-  verify_credit: 'Проверьте состав и порядок частей исходного кредита',
+  verify_credit: 'Сверьте состав и порядок частей подписи с первоисточником',
   invalid_file: 'Формат файла не поддерживается или файл поврежден',
   too_large: 'Файл превышает лимит 64 МиБ',
   unreadable: 'Не удалось прочитать файл',
@@ -26,6 +28,8 @@ export const messages = {
   worker_error: 'Обработка прервана',
 } as const;
 export type Reason = keyof typeof messages;
+/** A separate credit supplied by a caller's local catalog. Never written into embedded fields. */
+export type Reference = { label: string; credit: string };
 export type Decision = {
   fileName: string;
   status: 'ready' | 'review' | 'blocked';
@@ -40,6 +44,7 @@ export type Decision = {
     authorFrom: string[];
     agencyFrom: string[];
     fields: Field[];
+    reference?: Reference;
   };
 };
 export type Extraction = { fields: Field[]; error?: Reason };

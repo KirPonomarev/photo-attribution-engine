@@ -9,6 +9,7 @@ import {
   type Field,
   type Policy,
   type Reason,
+  type Reference,
 } from './model.js';
 import { extract, fieldsFromTags } from './extract.js';
 
@@ -66,18 +67,19 @@ function compile(config: Policy) {
     );
     return hits.filter((r) => !hits.some((other) => other.agency.parent === r.agency.id));
   }
-  return { policy, match };
+  return { policy, match, aliases };
 }
 
 const validName = (s: string) =>
   s.length <= 140 &&
   /\p{L}/u.test(s) &&
-  !/^(?:unknown|неизвест(?:но|ен)|без автора|staff|handout|pool|n\/a|anonymous|editorial|photographer)$/iu.test(
+  !/^(?:unknown(?: author)?|неизвест(?:но|ен|ный автор)|автор неизвестен|нет данных|без автора|staff|handout|pool|n\/a|none|null|anonymous|editorial|photographer|фотограф|admin|user|copyright|all rights reserved)$/iu.test(
     s,
   ) &&
-  !/[<>\uFFFD]/u.test(s);
+  !/[<>\uFFFD@]|https?:|www\./iu.test(s);
+const unprefix = (value: string) => value.replace(/^(?:Фото|Photo)\s*:\s*/iu, '');
 function candidatePair(s: string, agency: Agency) {
-  const normalized = clean(s).replace(/^(?:Фото|Photo)\s*:\s*/iu, '');
+  const normalized = unprefix(clean(s));
   const halves = normalized.split(/\s*[/／⁄∕]\s*/u);
   const known = (value: string) => agency.aliases.some((alias) => key(alias) === key(value));
   if (known(normalized)) return { simple: true };
@@ -91,8 +93,8 @@ function candidatePair(s: string, agency: Agency) {
 
 /** Pure editorial policy. Keep conflicting evidence available but never export it as a ready credit. */
 export function createEngine(config: Policy = defaults) {
-  const { match, policy } = compile(config);
-  function decide(input: Extraction, name = 'image'): Decision {
+  const { match, policy, aliases } = compile(config);
+  function decideMetadata(input: Extraction, name: string): Decision {
     const fileName = fileLabel(name);
     const fields = input.fields.map((f) => ({ ...f }));
     const trace: Decision['trace'] = {
@@ -118,7 +120,8 @@ export function createEngine(config: Policy = defaults) {
     const byline = fields.filter((f) => f.role === 'creator');
     const lookup = (f: Field) => match(f).map((hit) => ({ field: f, agency: hit.agency }));
     const explicit = credits.flatMap(lookup);
-    const source = fields.filter((f) => f.role === 'source').flatMap(lookup);
+    const sourceFields = fields.filter((f) => f.role === 'source');
+    const source = sourceFields.flatMap(lookup);
     const indirect = fields
       .filter((f) => f.role === 'copyright' || f.role === 'caption')
       .flatMap(lookup);
@@ -129,6 +132,17 @@ export function createEngine(config: Policy = defaults) {
       if (hits.length) fields.push(file);
     }
     if (!fields.length) return { ...empty, reasons: ['no_metadata'] };
+    // Compare values only within the same editorial role. A source may be different
+    // from the agency named in the credit line. Exact aliases count as one value.
+    const distinct = (list: Field[]) =>
+      new Set(
+        list.map((f) => {
+          const value = key(unprefix(f.value));
+          const exact = match(f).find((r) => r.aliases.includes(value));
+          return exact ? 'agency:' + exact.agency.id : 'text:' + value;
+        }),
+      ).size;
+    if (distinct(sourceFields) > 1) issues.add('sources_disagree');
     const families = new Set(hits.map((h) => h.agency.parent ?? h.agency.id));
     if (families.size > 1) issues.add('sources_disagree');
     const selected = families.size === 1 ? (hits.find((h) => h.agency.parent) ?? hits[0]) : null;
@@ -136,18 +150,32 @@ export function createEngine(config: Policy = defaults) {
     trace.agencyFrom = Array.from(new Set(hits.map((h) => h.field.path)));
     if (!explicit.length && !source.length && hits.length) issues.add('weak_evidence');
     if (credits.some((c) => !match(c).length)) issues.add('unknown_credit');
-    if (new Set(credits.map((c) => key(c.value))).size > 1) issues.add('credits_disagree');
+    if (distinct(credits) > 1) issues.add('credits_disagree');
 
     const names = new Map<string, string>();
     function addAuthor(value: string, path: string) {
-      if (!validName(value)) {
+      if (!validName(value) || aliases.has(key(value))) {
         issues.add('verify_credit');
         return;
       }
       if (!names.has(key(value))) names.set(key(value), value);
       if (!trace.authorFrom.includes(path)) trace.authorFrom.push(path);
     }
-    for (const f of byline) addAuthor(f.value, f.path);
+    for (const f of byline) {
+      const value = unprefix(f.value);
+      const pair = agency && candidatePair(value, agency);
+      addAuthor(pair?.name ?? value, f.path);
+    }
+    // An explicit author label is useful for review. Never lift unlabelled
+    // prose, a copyright holder or a filename into the author field.
+    for (const f of fields) {
+      if (f.role !== 'caption') continue;
+      const label = /(?:^|\s)(?:Фото|Photo)\s*:\s*([^.!?;\n]{2,100})[.]?$/iu.exec(f.value);
+      if (!label || !validName(label[1]) || label[1].split(' ').length > 8) continue;
+      const candidate = (agency && candidatePair(label[1], agency).name) ?? label[1];
+      if (!names.size) issues.add('weak_evidence');
+      addAuthor(candidate, f.path);
+    }
     let complex: string | undefined;
     if (agency) {
       for (const { field } of hits) {
@@ -177,12 +205,7 @@ export function createEngine(config: Policy = defaults) {
       fields.some((f) => used.has(f.path) && (f.encoding?.endsWith('?') || f.value.includes('\uFFFD')))
     )
       issues.add('encoding_check');
-    if (
-      author &&
-      agency &&
-      (agency.aliases.some((s) => key(s) === key(author)) || /[/／⁄∕]/u.test(author))
-    )
-      issues.add('verify_credit');
+    if (author && agency && /[/／⁄∕]/u.test(author)) issues.add('verify_credit');
     const ambiguous =
       issues.has('credits_disagree') ||
       issues.has('creators_disagree') ||
@@ -190,7 +213,24 @@ export function createEngine(config: Policy = defaults) {
     let body: string | null = null;
     if (!ambiguous && !issues.has('unknown_credit') && agency) {
       if (complex) body = complex;
-      else if (author) body = author + ' / ' + agency.label;
+      else if (author)
+        body =
+          issues.has('verify_credit') && /[/／⁄∕]/u.test(author)
+            ? author
+            : author + ' / ' + agency.label;
+    }
+    let rule = (agency?.id ?? 'unresolved') + (complex ? '.preserve' : '.format');
+    if (!ambiguous && !body) {
+      // Preserve a non-profiled credit rather than asserting a new supplier.
+      const line = credits[0] && unprefix(credits[0].value);
+      if (line && issues.has('unknown_credit') && validName(line)) {
+        const parts = key(line).split('/');
+        if (!author) body = parts.length > 1 && parts.every(validName) ? line : null;
+        else if (parts.includes(key(author)) || key(line) === key(author)) body = line;
+        else if (parts.length === 1 && !/[/／⁄∕]/u.test(author)) body = author + ' / ' + line;
+        else issues.add('credits_disagree');
+      } else body = author;
+      if (body) rule = body === author ? 'creator.draft' : 'credit.review';
     }
     const suggestion = body ? policy.prefix + ': ' + body : null;
     const status =
@@ -199,7 +239,7 @@ export function createEngine(config: Policy = defaults) {
         : suggestion || ambiguous || (credits.length && !issues.has('author_missing'))
           ? 'review'
           : 'blocked';
-    trace.rule = (agency?.id ?? 'unresolved') + (complex ? '.preserve' : '.format');
+    trace.rule = rule;
     return {
       fileName,
       status,
@@ -210,6 +250,36 @@ export function createEngine(config: Policy = defaults) {
       reasons: [...issues],
       trace,
     };
+  }
+  // The catalog never supplies embedded metadata or promotes a draft to ready.
+  function decide(input: Extraction, name = 'image', reference?: Reference): Decision {
+    const row = decideMetadata(input, name);
+    if (!reference || input.error) return row;
+    const catalog = unprefix(clean(reference.credit));
+    if (!catalog || catalog.length > 1024) return row;
+    row.trace.reference = { label: clean(reference.label), credit: catalog };
+    if (!input.fields.length) {
+      row.trace.rule = 'reference.draft';
+      row.trace.agencyFrom = [];
+      return {
+        ...row,
+        agency: null,
+        status: 'review',
+        suggestion: policy.prefix + ': ' + catalog,
+        reasons: ['no_metadata', 'reference_only'],
+      };
+    }
+    if (row.suggestion && key(row.suggestion) !== key(policy.prefix + ': ' + catalog)) {
+      row.trace.rule = 'reference.conflict';
+      return {
+        ...row,
+        status: 'review',
+        credit: null,
+        suggestion: null,
+        reasons: [...row.reasons, 'reference_disagrees'],
+      };
+    }
+    return row;
   }
   const analyze = (bytes: Uint8Array, name?: string) => decide(extract(bytes), name);
   const fromTags = (tags: unknown, name?: string) => decide({ fields: fieldsFromTags(tags) }, name);

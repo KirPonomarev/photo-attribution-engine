@@ -6,6 +6,10 @@ An offline desktop and browser tool for editorial photo credits. It reads IPTC I
 
 Each of the [14 Wikimedia Commons photographs](PHOTOS.md) has its own credit. Click the image to see the caption and license or copy the attribution. The sample agency metadata is synthetic. The Porto Alegre rescue photo is by Julio Ferreira / PMPA.
 
+## Reviewing real files
+
+Select **Файл → Проверить фото галереи** to analyze the actual JPEGs. The app compares each file with 14 local Wikimedia Commons credits by SHA-256. A match can supply a draft when metadata is missing. A discrepancy leaves both credit and suggestion empty until you choose a source or enter a credit. The app does not search online. For other photos a creator alone is enough for an editable draft. Bulk copy skips unconfirmed drafts.
+
 ## The interesting case
 
 Choose `07-conflict.jpg` in the file list and select **Трассировка** (Trace). Both credit fields name Reuters, but IPTC and XMP name different photographers. Picking the first would produce a plausible, potentially wrong attribution. The engine returns `review`, sets `credit` to `null` and preserves both records. Bulk copy skips the photo until an editor confirms a choice.
@@ -14,9 +18,9 @@ Choose `07-conflict.jpg` in the file list and select **Трассировка** 
 
 ## Getting started
 
-- **Browser** — open the demo above, or download the [single HTML file](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/Photo-Attribution-Engine.html) for offline use. Drop a JPEG, TIFF, PNG or WebP file up to 64 MiB. Photos are processed locally. The tool does not write to the original files or publish to a CMS.
-- **macOS on Apple Silicon** — unzip the [application](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/Photo-Attribution-Engine-macOS-arm64.zip). The build uses an ad hoc signature and has not been notarized by Apple.
-- **Windows x64** — extract the entire [ZIP](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.3/Photo-Attribution-Engine-Windows-x64.zip) before running the executable. This build has no publisher signature.
+- **Browser** — open the demo above, or download the [single HTML file](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine.html) for offline use. Drop a JPEG, TIFF, PNG or WebP file up to 64 MiB. Photos are processed locally. The tool does not write to the original files or publish to a CMS.
+- **macOS on Apple Silicon** — unzip the [application](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-macOS-arm64.zip). The build uses an ad hoc signature and has not been notarized by Apple.
+- **Windows x64** — extract the entire [ZIP](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.3.0/Photo-Attribution-Engine-Windows-x64.zip) before running the executable. This build has no publisher signature.
 - **Developers** — use Node.js 22+ for the core, or Node.js 24 to build the desktop app. From a source checkout run
 
 ```sh

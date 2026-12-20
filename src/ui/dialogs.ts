@@ -91,7 +91,20 @@ function controls(...buttons: HTMLElement[]) {
 export function edit(item: Frame, done: () => void) {
   const { result: r } = item;
   const conflict = r.reasons.includes('creators_disagree');
-  const body = modal(conflict ? 'Выбор автора' : 'Проверка фотокредита', 'edit');
+  const different = r.reasons.includes('reference_disagrees');
+  const supplierConflict =
+    r.reasons.includes('credits_disagree') || r.reasons.includes('sources_disagree');
+  const ref = r.trace.reference;
+  const body = modal(
+    different
+      ? 'Сверка с каталогом'
+      : conflict
+        ? 'Выбор автора'
+        : supplierConflict
+          ? 'Выбор источника'
+          : 'Проверка фотокредита',
+    'edit',
+  );
   body.append(make('p', r.fileName, 'ok'));
   for (const text of reasons(item)) body.append(make('p', text, 'warn'));
   const input = make('textarea');
@@ -102,13 +115,14 @@ export function edit(item: Frame, done: () => void) {
   name.htmlFor = input.id;
   input.value = finalCredit(item) ?? r.suggestion ?? '';
   input.placeholder = 'Фото: Имя автора / Агентство';
-  let chosen = item.selected?.creator;
+  let chosen = item.selected?.origin;
+  let catalog = item.selected?.catalog ?? r.reasons.includes('reference_only');
   const save = button(
     'Подтвердить',
     () => {
       const text = clean(input.value);
       if (!text || save.disabled) return;
-      item.selected = { text, creator: chosen };
+      item.selected = { text, origin: chosen, catalog };
       close();
       done();
       flash('Подпись подтверждена');
@@ -120,19 +134,40 @@ export function edit(item: Frame, done: () => void) {
   };
   update();
   const fields = make('div', '', 'sourceList');
+  function option(line: HTMLElement, value: string, field?: Field) {
+    const radio = make('input');
+    radio.type = 'radio';
+    radio.name = 'author';
+    radio.checked = field ? field === chosen : catalog;
+    radio.onchange = () => {
+      chosen = field;
+      catalog = !field;
+      input.value = 'Фото: ' + value;
+      update();
+    };
+    line.append(radio);
+  }
+  if (ref) {
+    const line = make('label', '', 'source');
+    option(line, ref.credit);
+    line.title = 'Точное совпадение файла по SHA-256';
+    line.append(make('span', ref.label), make('span', ref.credit));
+    fields.append(line);
+  }
   for (const f of r.trace.fields) {
     const line = make('label', '', 'source');
-    if (conflict && f.role === 'creator' && r.agency) {
-      const radio = make('input');
-      radio.type = 'radio';
-      radio.name = 'author';
-      radio.checked = f === chosen;
-      radio.onchange = () => {
-        chosen = f;
-        input.value = 'Фото: ' + f.value + ' / ' + r.agency;
-        update();
-      };
-      line.append(radio);
+    if ((conflict || different) && f.role === 'creator' && r.trace.authorFrom.includes(f.path)) {
+      const author = f.value.replace(/^(?:Фото|Photo)\s*:\s*/iu, '');
+      const suffix = r.agency && !supplierConflict && !author.includes('/') ? ' / ' + r.agency : '';
+      option(line, author + suffix, f);
+    } else if (
+      (supplierConflict || conflict || different) &&
+      (f.role === 'credit' || f.role === 'source')
+    ) {
+      const value = f.value.replace(/^(?:Фото|Photo)\s*:\s*/iu, '');
+      if (f.role === 'credit' && /[/／⁄∕]/u.test(value)) option(line, value, f);
+      else if (supplierConflict && r.author && value !== r.author)
+        option(line, r.author + ' / ' + value, f);
     }
     line.append(make('span', f.path), make('span', f.value));
     fields.append(line);
@@ -140,6 +175,7 @@ export function edit(item: Frame, done: () => void) {
   if (fields.childElementCount) body.append(fields);
   input.oninput = () => {
     chosen = undefined;
+    catalog = false;
     fields.querySelectorAll('input').forEach((n) => (n.checked = false));
     update();
   };
@@ -159,7 +195,7 @@ export function edit(item: Frame, done: () => void) {
   });
   reset.hidden = !item.selected;
   body.append(controls(reset, button('Отмена', close), save));
-  if (!conflict) input.focus();
+  if (!conflict && !different) input.focus();
 }
 export function trace(item: Frame, format: string, verify: () => void) {
   const { result: r } = item;
@@ -208,9 +244,15 @@ export function trace(item: Frame, format: string, verify: () => void) {
   }
   if (map.size) graph.append(forks);
   const lines: [string, string][] = [['rule', r.trace.rule]];
+  if (r.trace.reference) lines.push([r.trace.reference.label, r.trace.reference.credit]);
   if (r.duplicateOf != null) lines.push(['reuse', '#' + pad(r.duplicateOf + 1)]);
   for (const issue of r.reasons) lines.push(['check', issue]);
-  if (item.selected) lines.push(['confirm', item.selected.creator?.path ?? 'manual']);
+  if (item.selected)
+    lines.push([
+      'confirm',
+      item.selected.catalog ? 'catalog' : (item.selected.origin?.path ?? 'manual'),
+    ]);
+  if (!item.selected && r.suggestion && !r.credit) lines.push(['draft', r.suggestion]);
   lines.push(['status', status(item)], ['credit', finalCredit(item) ?? 'null']);
   graph.append(node(lines, count));
   root.append(graph);
@@ -226,7 +268,7 @@ export function policy() {
   body.append(
     make(
       'p',
-      'Имя автора и источник сверяются по XMP, IPTC и EXIF. Косвенные данные, неоднозначные записи и восстановленная кодировка требуют проверки.',
+      'Имя автора и источник сверяются по XMP, IPTC и EXIF. Без агентства можно подтвердить черновик с именем автора. При расхождениях выберите источник или введите подпись вручную.',
     ),
   );
   for (const agency of rules.agencies) {
@@ -259,7 +301,11 @@ export function help(version: string) {
     ),
     make(
       'p',
-      'В демо 14 фотографий с Wikimedia Commons. Под снимком указан его автор. Нажмите на фото, чтобы открыть источник и лицензию. Поля файла и фотокредит внизу — учебные примеры.',
+      'Черновики нужно подтвердить перед копированием. Для точных копий 14 снимков из галереи доступна отдельная сверка с локальным каталогом Wikimedia Commons.',
+    ),
+    make(
+      'p',
+      'В демо под снимком указан автор с Wikimedia Commons. Поля и фотокредит внизу учебные. Чтобы проверить реальные файлы, выберите «Файл → Проверить фото галереи».',
       'warn',
     ),
     make('p', '← →  Кадры     ·     Ctrl / ⌘ + O  Открыть     ·     Esc  Закрыть', 'secondary'),

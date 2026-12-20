@@ -186,6 +186,7 @@ export function inspector(item: Frame, edit: () => void) {
   const copy = byId('copy'),
     legend = byId('legend');
   const text = finalCredit(item);
+  const draft = !text && r.suggestion;
   const review = status(item) !== 'ready';
   copy.toggleAttribute('data-review', review);
   copy.querySelector('span')!.textContent = review
@@ -199,7 +200,11 @@ export function inspector(item: Frame, edit: () => void) {
     : review
       ? r.status === 'blocked'
         ? 'Без подписи'
-        : 'Проверить'
+        : draft
+          ? r.reasons.includes('reference_only')
+            ? 'Черновик · Commons'
+            : 'Черновик'
+          : 'Проверить'
       : 'Фотокредит';
   legend.textContent = item.photo
     ? label === 'Фотокредит'
@@ -209,17 +214,37 @@ export function inspector(item: Frame, edit: () => void) {
   legend.classList.toggle('warn', review);
   credit.replaceChildren();
   credit.title = text ?? reasons(item).join('\n');
-  const author = item.selected?.creator?.value ?? r.author;
+  const chosen = item.selected?.origin;
+  const author = chosen?.role === 'creator' ? chosen.value : r.author;
   if (!text) {
-    const msg = r.reasons.includes('creators_disagree')
-      ? 'Конфликт авторов · выбрать источник'
-      : reasons(item)[0];
-    credit.append(button(msg, edit, 'why plain warn'));
-    point(evidence(item)[0]);
+    const msg =
+      draft ||
+      (r.reasons.includes('creators_disagree')
+        ? 'Конфликт авторов · выбрать источник'
+        : r.reasons.includes('reference_disagrees')
+          ? 'Подписи в файле и каталоге расходятся'
+          : r.reasons.includes('credits_disagree')
+            ? 'Строки фотокредита расходятся'
+            : r.reasons.includes('no_metadata')
+              ? 'Нет данных об авторе · открыть оригинал или указать вручную'
+              : reasons(item)[0]);
+    const action = button(msg, edit, 'why plain warn' + (draft ? ' draft' : ''));
+    action.title = reasons(item).join('\n');
+    credit.append(action);
+    point(sources(item, 'author')[0] ?? evidence(item)[0]);
     credit.scrollLeft = 0;
     return;
   }
-  if (author && r.agency && text === 'Фото: ' + author + ' / ' + r.agency) {
+  if (author && text === 'Фото: ' + author && !item.selected?.catalog) {
+    credit.append('Фото: ');
+    const from = sources(item, 'author')[0];
+    point(from, addPart(author, from));
+  } else if (
+    author &&
+    r.agency &&
+    text === 'Фото: ' + author + ' / ' + r.agency &&
+    !item.selected?.catalog
+  ) {
     credit.append('Фото: ');
     const name = addPart(author, sources(item, 'author')[0]);
     credit.append(' / ');

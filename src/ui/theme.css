@@ -672,6 +672,12 @@ legend {
   text-align: left;
   padding: 0;
 }
+#credit .draft {
+  font: inherit;
+  white-space: pre;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
 #copy[data-review] {
   background: linear-gradient(#f2d7a8, #d6bc8e);
 }
@@ -926,6 +932,7 @@ dialog::backdrop {
 }
 .source span:last-of-type {
   color: var(--amber);
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 .sourceList:has(input) .source {
@@ -1441,7 +1448,7 @@ dialog.trace {
   #version {
     display: none;
   }
-  #app[data-mode='demo'] #frame span:first-child {
+  #app:is([data-mode='demo'], [data-mode='gallery']) #frame span:first-child {
     display: none;
   }
   #frame .cut {

@@ -1,7 +1,7 @@
 {
   "baseline": {
-    "version": "0.2.3",
-    "ruleVersion": "1.0.0",
+    "version": "0.3.0",
+    "ruleVersion": "1.1.0",
     "statuses": {
       "ready": 8,
       "review": 4,
