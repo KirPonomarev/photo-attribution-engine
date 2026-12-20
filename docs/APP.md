@@ -1,4 +1,4 @@
-# Photo Attribution Engine · 0.2.1
+# Photo Attribution Engine · 0.2.2
 
 [Открыть в браузере](https://kirponomarev.github.io/photo-attribution-engine/) · [Скачать сборки](https://github.com/KirPonomarev/photo-attribution-engine/releases/latest) · [Посмотреть разбор](https://kirponomarev.github.io/photo-attribution-engine/case/)
 

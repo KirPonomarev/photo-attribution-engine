@@ -12,9 +12,9 @@ Choose `07-conflict.jpg` in the file list and select **Трассировка** 
 
 ## Getting started
 
-- **Browser** — open the demo above, or download the [single HTML file](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/Photo-Attribution-Engine.html) for offline use. Drop a JPEG, TIFF, PNG or WebP file up to 64 MiB. Photos are processed locally. The tool does not write to the original files or publish to a CMS.
-- **macOS on Apple Silicon** — unzip the [application](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/Photo-Attribution-Engine-macOS-arm64.zip). The build uses an ad hoc signature and has not been notarized by Apple.
-- **Windows x64** — extract the entire [ZIP](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/Photo-Attribution-Engine-Windows-x64.zip) before running the executable. This build has no publisher signature.
+- **Browser** — open the demo above, or download the [single HTML file](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.2/Photo-Attribution-Engine.html) for offline use. Drop a JPEG, TIFF, PNG or WebP file up to 64 MiB. Photos are processed locally. The tool does not write to the original files or publish to a CMS.
+- **macOS on Apple Silicon** — unzip the [application](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.2/Photo-Attribution-Engine-macOS-arm64.zip). The build uses an ad hoc signature and has not been notarized by Apple.
+- **Windows x64** — extract the entire [ZIP](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.2/Photo-Attribution-Engine-Windows-x64.zip) before running the executable. This build has no publisher signature.
 - **Developers** — use Node.js 22+ for the core, or Node.js 24 to build the desktop app. From a source checkout run
 
 ```sh

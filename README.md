@@ -2,7 +2,7 @@
 
 **[Открыть демо](https://kirponomarev.github.io/photo-attribution-engine/)** · [Скачать приложение](https://github.com/KirPonomarev/photo-attribution-engine/releases/latest) · [Разбор проекта](https://kirponomarev.github.io/photo-attribution-engine/case/) · [English](docs/README.en.md)
 
-[![Проверка ядра и интерфейсов](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/check.yml) [![Проверка опубликованных файлов](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/release.yml/badge.svg)](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/release.yml) · Версия 0.2.1 · Правила 1.0.0
+[![Проверка ядра и интерфейсов](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/check.yml) [![Проверка опубликованных файлов](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/release.yml/badge.svg)](https://github.com/KirPonomarev/photo-attribution-engine/actions/workflows/release.yml) · Версия 0.2.2 · Правила 1.0.0
 
 **Photo Attribution Engine собирает фотокредиты по метаданным снимка и показывает, откуда взялись имя автора и агентство.**
 
@@ -22,18 +22,18 @@
 
 ![Просмотр снимка и полей XMP рядом с журналом обработки](docs/images/inspector.png)
 
-## Скачать 0.2.1
+## Скачать 0.2.2
 
 | Вариант | Как запустить |
 |---|---|
-| [Автономный HTML](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/Photo-Attribution-Engine.html) | Сохраните один файл и откройте его в браузере |
-| [macOS · Apple Silicon](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/Photo-Attribution-Engine-macOS-arm64.zip) | Распакуйте ZIP и откройте `Photo Attribution Engine.app` |
-| [Windows · x64](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/Photo-Attribution-Engine-Windows-x64.zip) | Распакуйте папку целиком и запустите `Photo Attribution Engine.exe` |
-| [SDK и CLI](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/photo-attribution-engine-0.2.1.tgz) | Локальный npm-пакет для Node.js 22+ · [Инструкция](docs/API.md) |
+| [Автономный HTML](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.2/Photo-Attribution-Engine.html) | Сохраните один файл и откройте его в браузере |
+| [macOS · Apple Silicon](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.2/Photo-Attribution-Engine-macOS-arm64.zip) | Распакуйте ZIP и откройте `Photo Attribution Engine.app` |
+| [Windows · x64](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.2/Photo-Attribution-Engine-Windows-x64.zip) | Распакуйте папку целиком и запустите `Photo Attribution Engine.exe` |
+| [SDK и CLI](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.2/photo-attribution-engine-0.2.2.tgz) | Локальный npm-пакет для Node.js 22+ · [Инструкция](docs/API.md) |
 
 На Mac используется локальная подпись без нотариального заверения Apple. Сборка для Windows без подписи издателя. Если запуск ограничен, используйте HTML.
 
-[Скачать документацию и демо одним архивом](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/Photo-Attribution-Engine-docs.zip) · [Контрольные суммы](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.1/SHA256SUMS.txt) · [Все версии](https://github.com/KirPonomarev/photo-attribution-engine/releases) · [Руководство](docs/APP.md)
+[Скачать документацию и демо одним архивом](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.2/Photo-Attribution-Engine-docs.zip) · [Контрольные суммы](https://github.com/KirPonomarev/photo-attribution-engine/releases/download/v0.2.2/SHA256SUMS.txt) · [Все версии](https://github.com/KirPonomarev/photo-attribution-engine/releases) · [Руководство](docs/APP.md)
 
 ## Из исходников
 
